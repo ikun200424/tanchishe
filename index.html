@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贪吃蛇小游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #1a1a2e;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        h1 {
+            color: #e94560;
+            font-size: 2.5rem;
+            text-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+            letter-spacing: 4px;
+        }
+
+        .score-board {
+            display: flex;
+            gap: 40px;
+            color: #eee;
+            font-size: 1.2rem;
+        }
+
+        .score-board span {
+            color: #0f3460;
+            background: #e94560;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        canvas {
+            border: 3px solid #0f3460;
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(15, 52, 96, 0.6), inset 0 0 30px rgba(15, 52, 96, 0.3);
+            background: #16213e;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .controls button {
+            background: #0f3460;
+            color: #eee;
+            border: 2px solid #e94560;
+            padding: 10px 30px;
+            font-size: 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 2px;
+        }
+
+        .controls button:hover {
+            background: #e94560;
+            transform: scale(1.05);
+        }
+
+        .hint {
+            color: #555;
+            font-size: 0.85rem;
+        }
+
+        /* 手机虚拟方向键 */
+        .mobile-controls {
+            display: none;
+            grid-template-areas:
+                ". up ."
+                "left . right"
+                ". down .";
+            grid-template-columns: 60px 60px 60px;
+            grid-template-rows: 60px 60px 60px;
+            gap: 5px;
+        }
+
+        .mobile-controls button {
+            background: #0f3460;
+            color: #e94560;
+            border: 2px solid #e94560;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .mobile-controls button:active {
+            background: #e94560;
+            color: #fff;
+            transform: scale(0.92);
+        }
+
+        .mobile-controls .up    { grid-area: up; }
+        .mobile-controls .down  { grid-area: down; }
+        .mobile-controls .left  { grid-area: left; }
+        .mobile-controls .right { grid-area: right; }
+
+        /* 遮罩层 */
+        .overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            z-index: 10;
+            border-radius: 8px;
+        }
+
+        .overlay h2 {
+            color: #e94560;
+            font-size: 2rem;
+        }
+
+        .overlay p {
+            color: #eee;
+            font-size: 1.2rem;
+        }
+
+        .overlay button {
+            background: #e94560;
+            color: #fff;
+            border: none;
+            padding: 10px 32px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .overlay button:hover {
+            background: #0f3460;
+            border: 2px solid #e94560;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* 响应式 */
+        @media (max-width: 500px) {
+            h1 { font-size: 1.6rem; }
+            .mobile-controls { display: grid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🐍 贪吃蛇</h1>
+        <div class="score-board">
+            <div>得分: <span id="score">0</span></div>
+            <div>最高: <span id="highScore">0</span></div>
+        </div>
+        <div class="canvas-wrapper">
+            <canvas id="gameCanvas" width="400" height="400"></canvas>
+            <div class="overlay" id="startOverlay">
+                <h2>🐍 贪吃蛇</h2>
+                <p>准备好了吗？</p>
+                <button id="startBtn">开始游戏</button>
+            </div>
+            <div class="overlay" id="gameOverOverlay" style="display:none;">
+                <h2>游戏结束</h2>
+                <p>得分: <span id="finalScore">0</span></p>
+                <button id="restartBtn">再来一局</button>
+            </div>
+        </div>
+        <div class="controls">
+            <button id="pauseBtn">暂停</button>
+            <div class="hint">⬆⬇⬅➡ 或 WASD 控制方向 | 空格键暂停</div>
+        </div>
+        <div class="mobile-controls">
+            <button class="up" data-dir="up">▲</button>
+            <button class="left" data-dir="left">◀</button>
+            <button class="right" data-dir="right">▶</button>
+            <button class="down" data-dir="down">▼</button>
+        </div>
+    </div>
+
+    <script>
+    (() => {
+        // ========== 配置 ==========
+        const GRID = 20;
+        const COLS = 20;
+        const ROWS = 20;
+        const BASE_SPEED = 220;
+        const MIN_SPEED = 100;
+        const SPEED_STEP = 3;
+        const SPECIAL_FOOD_LIFETIME = 8000; // 特殊食物存在时间(ms)
+
+        // ========== 食物类型定义 ==========
+        const FOOD_TYPES = {
+            apple:  { type: 'apple',  color: '#e94560', emoji: '🍎', points: 10, effect: null,      duration: 0,    prob: 0 },
+            chili:  { type: 'chili',  color: '#ff6b35', emoji: '🌶️', points: 15, effect: 'speed',   duration: 3000, prob: 0.30 },
+            ice:    { type: 'ice',    color: '#00d2ff', emoji: '🧊', points: 5,  effect: 'slow',    duration: 5000, prob: 0.30 },
+            star:   { type: 'star',   color: '#ffd700', emoji: '⭐', points: 10, effect: 'double',  duration: 10000, prob: 0.20 },
+            scissors:{ type: 'scissors', color: '#b44dff', emoji: '✂️', points: 20, effect: 'shrink', duration: 0,   prob: 0.15 },
+            ghost:  { type: 'ghost',  color: '#ffffff', emoji: '👻', points: 5,  effect: 'ghost',   duration: 5000, prob: 0.05 }
+        };
+
+        // 加权随机选择特殊食物类型
+        const SPECIAL_FOOD_KEYS = Object.keys(FOOD_TYPES).filter(k => k !== 'apple');
+        const TOTAL_PROB = SPECIAL_FOOD_KEYS.reduce((s, k) => s + FOOD_TYPES[k].prob, 0);
+
+        function randomSpecialType() {
+            let r = Math.random() * TOTAL_PROB;
+            for (const k of SPECIAL_FOOD_KEYS) {
+                r -= FOOD_TYPES[k].prob;
+                if (r <= 0) return k;
+            }
+            return SPECIAL_FOOD_KEYS[SPECIAL_FOOD_KEYS.length - 1];
+        }
+
+        // ========== DOM ==========
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const highScoreEl = document.getElementById('highScore');
+        const finalScoreEl = document.getElementById('finalScore');
+        const startOverlay = document.getElementById('startOverlay');
+        const gameOverOverlay = document.getElementById('gameOverOverlay');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+
+        // ========== 状态 ==========
+        let snake, direction, nextDirection, food, specialFood, score, highScore, speed;
+        let activeEffects; // Map<effectName, { endTime }>
+        let gameLoop = null;
+        let paused = false;
+        let running = false;
+
+        highScore = parseInt(localStorage.getItem('snakeHighScore') || '0', 10);
+        highScoreEl.textContent = highScore;
+
+        // ========== 初始化 ==========
+        function init() {
+            snake = [
+                { x: 10, y: 10 },
+                { x: 9, y: 10 },
+                { x: 8, y: 10 }
+            ];
+            direction = 'right';
+            nextDirection = 'right';
+            score = 0;
+            speed = BASE_SPEED;
+            specialFood = null;
+            activeEffects = new Map();
+            scoreEl.textContent = '0';
+            placeFood();
+        }
+
+        // ========== 食物放置 ==========
+        function getOccupied() {
+            const set = new Set();
+            snake.forEach(s => set.add(`${s.x},${s.y}`));
+            if (food) set.add(`${food.x},${food.y}`);
+            if (specialFood) set.add(`${specialFood.x},${specialFood.y}`);
+            return set;
+        }
+
+        function randomEmptyPos() {
+            const occupied = getOccupied();
+            let pos, attempts = 0;
+            do {
+                pos = {
+                    x: Math.floor(Math.random() * COLS),
+                    y: Math.floor(Math.random() * ROWS)
+                };
+                attempts++;
+            } while (occupied.has(`${pos.x},${pos.y}`) && attempts < 500);
+            return pos;
+        }
+
+        function placeFood() {
+            food = { ...randomEmptyPos(), typeKey: 'apple' };
+            // 尝试生成特殊食物
+            maybeSpawnSpecial();
+        }
+
+        function maybeSpawnSpecial() {
+            if (specialFood) return; // 已有特殊食物
+            if (Math.random() > 0.40) return; // 40% 概率生成
+            const typeKey = randomSpecialType();
+            const pos = randomEmptyPos();
+            specialFood = { ...pos, typeKey, spawnTime: Date.now() };
+        }
+
+        // ========== 效果系统 ==========
+        function hasEffect(name) {
+            if (!activeEffects.has(name)) return false;
+            if (Date.now() >= activeEffects.get(name).endTime) {
+                activeEffects.delete(name);
+                return false;
+            }
+            return true;
+        }
+
+        function addEffect(name, durationMs) {
+            activeEffects.set(name, { endTime: Date.now() + durationMs });
+        }
+
+        function getEffectRemaining(name) {
+            if (!activeEffects.has(name)) return 0;
+            return Math.max(0, activeEffects.get(name).endTime - Date.now());
+        }
+
+        // 计算当前实际速度
+        function getCurrentSpeed() {
+            let s = speed;
+            if (hasEffect('speed')) s = Math.max(MIN_SPEED, s - 60);
+            if (hasEffect('slow'))  s = s + 60;
+            return s;
+        }
+
+        // ========== 绘制 ==========
+        // 绘制菱形
+        function drawDiamond(cx, cy, size) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - size);
+            ctx.lineTo(cx + size, cy);
+            ctx.lineTo(cx, cy + size);
+            ctx.lineTo(cx - size, cy);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // 绘制六边形
+        function drawHexagon(cx, cy, size) {
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const angle = Math.PI / 3 * i - Math.PI / 6;
+                const px = cx + size * Math.cos(angle);
+                const py = cy + size * Math.sin(angle);
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // 绘制五角星
+        function drawStar(cx, cy, outerR, innerR) {
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const r = i % 2 === 0 ? outerR : innerR;
+                const angle = Math.PI / 5 * i - Math.PI / 2;
+                const px = cx + r * Math.cos(angle);
+                const py = cy + r * Math.sin(angle);
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // 绘制十字形
+        function drawCross(cx, cy, size) {
+            const w = size * 0.35;
+            ctx.fillRect(cx - w, cy - size, w * 2, size * 2);
+            ctx.fillRect(cx - size, cy - w, size * 2, w * 2);
+        }
+
+        // 绘制单个食物
+        function drawFoodItem(fx, fy, typeKey) {
+            const ft = FOOD_TYPES[typeKey];
+            const cx = fx * GRID + GRID / 2;
+            const cy = fy * GRID + GRID / 2;
+            const pulse = Math.sin(Date.now() / 200) * 2 + 2;
+
+            ctx.fillStyle = ft.color;
+            ctx.shadowColor = ft.color;
+            ctx.shadowBlur = 10 + pulse;
+
+            switch (typeKey) {
+                case 'apple':
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, GRID / 2 - 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                case 'chili':
+                    drawDiamond(cx, cy, GRID / 2 - 2);
+                    break;
+                case 'ice':
+                    drawHexagon(cx, cy, GRID / 2 - 2);
+                    break;
+                case 'star':
+                    drawStar(cx, cy, GRID / 2 - 2, GRID / 5);
+                    break;
+                case 'scissors':
+                    drawCross(cx, cy, GRID / 2 - 3);
+                    break;
+                case 'ghost': {
+                    const blink = Math.sin(Date.now() / 150) * 0.3 + 0.6;
+                    ctx.globalAlpha = blink;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, GRID / 2 - 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    break;
+                }
+            }
+
+            // 在食物上方绘制 emoji
+            ctx.shadowBlur = 0;
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(ft.emoji, cx, cy - 1);
+            ctx.textAlign = 'start';
+            ctx.textBaseline = 'alphabetic';
+        }
+
+        // 绘制效果指示条
+        function drawEffectBars() {
+            const effects = [
+                { name: 'speed',  label: '🌶️加速', color: '#ff6b35', duration: 3000 },
+                { name: 'slow',   label: '🧊减速', color: '#00d2ff', duration: 5000 },
+                { name: 'double', label: '⭐双倍', color: '#ffd700', duration: 10000 },
+                { name: 'ghost',  label: '👻穿墙', color: '#ffffff', duration: 5000 }
+            ];
+
+            let y = 6;
+            const barW = 80, barH = 12, x = 6;
+
+            for (const ef of effects) {
+                if (!hasEffect(ef.name)) continue;
+                const remaining = getEffectRemaining(ef.name);
+                const ratio = remaining / ef.duration;
+
+                // 背景
+                ctx.fillStyle = 'rgba(0,0,0,0.5)';
+                ctx.fillRect(x, y, barW, barH);
+
+                // 进度条
+                ctx.fillStyle = ef.color;
+                ctx.fillRect(x, y, barW * ratio, barH);
+
+                // 文字
+                ctx.fillStyle = '#fff';
+                ctx.font = '9px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(ef.label, x + barW / 2, y + 9);
+                ctx.textAlign = 'start';
+
+                y += barH + 3;
+            }
+        }
+
+        function draw() {
+            // 清空
+            ctx.fillStyle = '#16213e';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 网格线
+            ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= COLS; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * GRID, 0);
+                ctx.lineTo(i * GRID, ROWS * GRID);
+                ctx.stroke();
+            }
+            for (let i = 0; i <= ROWS; i++) {
+                ctx.beginPath();
+                ctx.moveTo(0, i * GRID);
+                ctx.lineTo(COLS * GRID, i * GRID);
+                ctx.stroke();
+            }
+
+            // 穿墙效果时边界闪烁
+            if (hasEffect('ghost')) {
+                const gAlpha = Math.sin(Date.now() / 300) * 0.15 + 0.2;
+                ctx.strokeStyle = `rgba(255,255,255,${gAlpha})`;
+                ctx.lineWidth = 4;
+                ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+                ctx.lineWidth = 1;
+            }
+
+            // 蛇身
+            snake.forEach((seg, i) => {
+                const ratio = 1 - i / snake.length;
+                let r = Math.round(233 * ratio + 15 * (1 - ratio));
+                let g = Math.round(69 * ratio + 52 * (1 - ratio));
+                let b = Math.round(96 * ratio + 96 * (1 - ratio));
+
+                // 效果变色
+                if (hasEffect('speed') && i === 0) {
+                    r = 255; g = 107; b = 53; // 橙色头
+                } else if (hasEffect('slow') && i === 0) {
+                    r = 0; g = 210; b = 255; // 蓝色头
+                } else if (hasEffect('double') && i === 0) {
+                    r = 255; g = 215; b = 0; // 金色头
+                } else if (hasEffect('ghost')) {
+                    const blink = Math.sin(Date.now() / 100 + i * 0.5) * 0.2 + 0.6;
+                    ctx.globalAlpha = blink;
+                }
+
+                ctx.fillStyle = `rgb(${r},${g},${b})`;
+                const padding = i === 0 ? 1 : 2;
+                ctx.beginPath();
+                ctx.roundRect(
+                    seg.x * GRID + padding,
+                    seg.y * GRID + padding,
+                    GRID - padding * 2,
+                    GRID - padding * 2,
+                    i === 0 ? 6 : 4
+                );
+                ctx.fill();
+                ctx.globalAlpha = 1;
+
+                // 蛇头眼睛
+                if (i === 0) {
+                    ctx.fillStyle = '#fff';
+                    const cx = seg.x * GRID + GRID / 2;
+                    const cy = seg.y * GRID + GRID / 2;
+                    const es = 3;
+                    let ex1, ey1, ex2, ey2;
+                    switch (direction) {
+                        case 'right':
+                            ex1 = cx + 4; ey1 = cy - 4; ex2 = cx + 4; ey2 = cy + 4; break;
+                        case 'left':
+                            ex1 = cx - 4; ey1 = cy - 4; ex2 = cx - 4; ey2 = cy + 4; break;
+                        case 'up':
+                            ex1 = cx - 4; ey1 = cy - 4; ex2 = cx + 4; ey2 = cy - 4; break;
+                        case 'down':
+                            ex1 = cx - 4; ey1 = cy + 4; ex2 = cx + 4; ey2 = cy + 4; break;
+                    }
+                    ctx.beginPath();
+                    ctx.arc(ex1, ey1, es, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(ex2, ey2, es, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#1a1a2e';
+                    ctx.beginPath();
+                    ctx.arc(ex1, ey1, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(ex2, ey2, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            // 普通食物（苹果）
+            drawFoodItem(food.x, food.y, 'apple');
+
+            // 特殊食物
+            if (specialFood) {
+                // 检查是否过期
+                if (Date.now() - specialFood.spawnTime > SPECIAL_FOOD_LIFETIME) {
+                    specialFood = null;
+                } else {
+                    // 快消失时闪烁
+                    const remaining = SPECIAL_FOOD_LIFETIME - (Date.now() - specialFood.spawnTime);
+                    if (remaining < 2000) {
+                        if (Math.floor(Date.now() / 200) % 2 === 0) {
+                            drawFoodItem(specialFood.x, specialFood.y, specialFood.typeKey);
+                        }
+                    } else {
+                        drawFoodItem(specialFood.x, specialFood.y, specialFood.typeKey);
+                    }
+                }
+            }
+
+            // 效果指示条
+            drawEffectBars();
+        }
+
+        // ========== 游戏逻辑 ==========
+        function update() {
+            direction = nextDirection;
+
+            const head = { ...snake[0] };
+            switch (direction) {
+                case 'up':    head.y--; break;
+                case 'down':  head.y++; break;
+                case 'left':  head.x--; break;
+                case 'right': head.x++; break;
+            }
+
+            // 穿墙效果
+            if (hasEffect('ghost')) {
+                if (head.x < 0) head.x = COLS - 1;
+                else if (head.x >= COLS) head.x = 0;
+                if (head.y < 0) head.y = ROWS - 1;
+                else if (head.y >= ROWS) head.y = 0;
+            } else {
+                // 撞墙检测
+                if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
+                    gameOver();
+                    return;
+                }
+            }
+
+            // 撞自己检测（穿墙时也不可撞自己）
+            if (snake.some(s => s.x === head.x && s.y === head.y)) {
+                gameOver();
+                return;
+            }
+
+            snake.unshift(head);
+
+            let ate = false;
+
+            // 吃普通食物
+            if (head.x === food.x && head.y === food.y) {
+                let pts = FOOD_TYPES.apple.points;
+                if (hasEffect('double')) pts *= 2;
+                score += pts;
+                scoreEl.textContent = score;
+                speed = Math.max(MIN_SPEED, speed - SPEED_STEP);
+                placeFood();
+                ate = true;
+            }
+
+            // 吃特殊食物
+            if (specialFood && head.x === specialFood.x && head.y === specialFood.y) {
+                const ft = FOOD_TYPES[specialFood.typeKey];
+                let pts = ft.points;
+                if (hasEffect('double') && ft.effect !== 'double') pts *= 2;
+                score += pts;
+                scoreEl.textContent = score;
+
+                // 应用效果
+                switch (ft.effect) {
+                    case 'speed':
+                        addEffect('speed', ft.duration);
+                        break;
+                    case 'slow':
+                        addEffect('slow', ft.duration);
+                        break;
+                    case 'double':
+                        addEffect('double', ft.duration);
+                        break;
+                    case 'ghost':
+                        addEffect('ghost', ft.duration);
+                        break;
+                    case 'shrink':
+                        // 缩短蛇身3节（至少保留2节）
+                        const removeCount = Math.min(3, snake.length - 2);
+                        if (removeCount > 0) {
+                            snake.splice(snake.length - removeCount, removeCount);
+                        }
+                        break;
+                }
+
+                specialFood = null;
+                ate = true;
+            }
+
+            if (!ate) {
+                snake.pop();
+            }
+
+            // 动态调整速度
+            const curSpeed = getCurrentSpeed();
+            clearInterval(gameLoop);
+            gameLoop = setInterval(tick, curSpeed);
+
+            draw();
+        }
+
+        function tick() {
+            if (!paused) update();
+        }
+
+        // ========== 游戏结束 ==========
+        function gameOver() {
+            running = false;
+            clearInterval(gameLoop);
+            gameLoop = null;
+
+            let flashes = 0;
+            const flashInterval = setInterval(() => {
+                ctx.fillStyle = flashes % 2 === 0 ? 'rgba(233,69,96,0.3)' : 'transparent';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                flashes++;
+                if (flashes >= 6) {
+                    clearInterval(flashInterval);
+                    if (score > highScore) {
+                        highScore = score;
+                        highScoreEl.textContent = highScore;
+                        localStorage.setItem('snakeHighScore', highScore);
+                    }
+                    finalScoreEl.textContent = score;
+                    gameOverOverlay.style.display = 'flex';
+                }
+            }, 100);
+        }
+
+        // ========== 开始 / 重新开始 ==========
+        function startGame() {
+            startOverlay.style.display = 'none';
+            gameOverOverlay.style.display = 'none';
+            init();
+            paused = false;
+            running = true;
+            pauseBtn.textContent = '暂停';
+            draw();
+            gameLoop = setInterval(tick, speed);
+        }
+
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+
+        // ========== 暂停 ==========
+        function togglePause() {
+            if (!running) return;
+            paused = !paused;
+            pauseBtn.textContent = paused ? '继续' : '暂停';
+            if (paused) {
+                ctx.fillStyle = 'rgba(0,0,0,0.5)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#e94560';
+                ctx.font = 'bold 36px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('暂停中', canvas.width / 2, canvas.height / 2);
+                ctx.textAlign = 'start';
+            }
+        }
+
+        pauseBtn.addEventListener('click', togglePause);
+
+        // ========== 键盘控制 ==========
+        const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
+
+        document.addEventListener('keydown', e => {
+            const key = e.key.toLowerCase();
+            let dir = null;
+
+            if (key === 'arrowup'    || key === 'w') dir = 'up';
+            if (key === 'arrowdown'  || key === 's') dir = 'down';
+            if (key === 'arrowleft'  || key === 'a') dir = 'left';
+            if (key === 'arrowright' || key === 'd') dir = 'right';
+
+            if (dir) {
+                e.preventDefault();
+                if (dir !== OPPOSITE[direction]) {
+                    nextDirection = dir;
+                }
+            }
+
+            if (key === ' ') {
+                e.preventDefault();
+                togglePause();
+            }
+
+            if (key === 'enter' && !running) {
+                startGame();
+            }
+        });
+
+        // ========== 手机方向键 ==========
+        document.querySelectorAll('.mobile-controls button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const dir = btn.dataset.dir;
+                if (dir && dir !== OPPOSITE[direction]) {
+                    nextDirection = dir;
+                }
+            });
+        });
+
+        // ========== 触摸滑动 ==========
+        let touchStartX = 0, touchStartY = 0;
+        canvas.addEventListener('touchstart', e => {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', e => {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            const absDx = Math.abs(dx);
+            const absDy = Math.abs(dy);
+
+            if (Math.max(absDx, absDy) < 20) return;
+
+            let dir;
+            if (absDx > absDy) {
+                dir = dx > 0 ? 'right' : 'left';
+            } else {
+                dir = dy > 0 ? 'down' : 'up';
+            }
+
+            if (dir !== OPPOSITE[direction]) {
+                nextDirection = dir;
+            }
+        }, { passive: true });
+
+        // ========== 初始绘制 ==========
+        init();
+        draw();
+    })();
+    </script>
+</body>
+</html>
