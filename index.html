@@ -11,14 +11,23 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --bg-color: #1a1a2e;
+            --canvas-bg: #16213e;
+            --accent-color: #e94560;
+            --border-color: #0f3460;
+            --text-color: #eee;
+        }
+
         body {
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background: #1a1a2e;
+            background: var(--bg-color);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             overflow: hidden;
+            transition: background 0.5s;
         }
 
         .game-container {
@@ -29,48 +38,49 @@
         }
 
         h1 {
-            color: #e94560;
+            color: var(--accent-color);
             font-size: 2.5rem;
-            text-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+            text-shadow: 0 0 20px var(--accent-color);
             letter-spacing: 4px;
+            transition: color 0.5s, text-shadow 0.5s;
         }
 
         .score-board {
             display: flex;
-            gap: 40px;
-            color: #eee;
-            font-size: 1.2rem;
+            gap: 20px;
+            color: var(--text-color);
+            font-size: 1.1rem;
         }
 
         .score-board span {
-            color: #0f3460;
-            background: #e94560;
-            padding: 4px 16px;
+            color: var(--border-color);
+            background: var(--accent-color);
+            padding: 4px 12px;
             border-radius: 20px;
             font-weight: bold;
-            min-width: 60px;
+            min-width: 40px;
             text-align: center;
         }
 
         canvas {
-            border: 3px solid #0f3460;
+            border: 3px solid var(--border-color);
             border-radius: 8px;
-            box-shadow: 0 0 30px rgba(15, 52, 96, 0.6), inset 0 0 30px rgba(15, 52, 96, 0.3);
-            background: #16213e;
+            box-shadow: 0 0 30px var(--border-color), inset 0 0 30px rgba(15, 52, 96, 0.3);
+            background: var(--canvas-bg);
+            transition: border-color 0.5s, box-shadow 0.5s;
         }
 
         .controls {
             display: flex;
-            flex-direction: column;
-            align-items: center;
             gap: 10px;
+            align-items: center;
         }
 
         .controls button {
-            background: #0f3460;
-            color: #eee;
-            border: 2px solid #e94560;
-            padding: 10px 30px;
+            background: var(--border-color);
+            color: var(--text-color);
+            border: 2px solid var(--accent-color);
+            padding: 10px 24px;
             font-size: 1rem;
             border-radius: 25px;
             cursor: pointer;
@@ -79,13 +89,16 @@
         }
 
         .controls button:hover {
-            background: #e94560;
+            background: var(--accent-color);
             transform: scale(1.05);
         }
 
         .hint {
-            color: #555;
-            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.5;
+            font-size: 0.8rem;
+            text-align: center;
+            line-height: 1.5;
         }
 
         /* 手机虚拟方向键 */
@@ -94,16 +107,17 @@
             grid-template-areas:
                 ". up ."
                 "left . right"
-                ". down .";
+                ". down ."
+                ". dash .";
             grid-template-columns: 60px 60px 60px;
-            grid-template-rows: 60px 60px 60px;
+            grid-template-rows: 60px 60px 60px 50px;
             gap: 5px;
         }
 
         .mobile-controls button {
-            background: #0f3460;
-            color: #e94560;
-            border: 2px solid #e94560;
+            background: var(--border-color);
+            color: var(--accent-color);
+            border: 2px solid var(--accent-color);
             border-radius: 12px;
             font-size: 1.5rem;
             cursor: pointer;
@@ -116,7 +130,7 @@
         }
 
         .mobile-controls button:active {
-            background: #e94560;
+            background: var(--accent-color);
             color: #fff;
             transform: scale(0.92);
         }
@@ -125,13 +139,19 @@
         .mobile-controls .down  { grid-area: down; }
         .mobile-controls .left  { grid-area: left; }
         .mobile-controls .right { grid-area: right; }
+        .mobile-controls .dash  {
+            grid-area: dash;
+            color: #ffd700;
+            border-color: #ffd700;
+            font-size: 1.3rem;
+        }
 
         /* 遮罩层 */
         .overlay {
             position: absolute;
             top: 0; left: 0;
             width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6);
+            background: rgba(0,0,0,0.7);
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -142,17 +162,17 @@
         }
 
         .overlay h2 {
-            color: #e94560;
+            color: var(--accent-color);
             font-size: 2rem;
         }
 
         .overlay p {
-            color: #eee;
+            color: var(--text-color);
             font-size: 1.2rem;
         }
 
         .overlay button {
-            background: #e94560;
+            background: var(--accent-color);
             color: #fff;
             border: none;
             padding: 10px 32px;
@@ -163,8 +183,8 @@
         }
 
         .overlay button:hover {
-            background: #0f3460;
-            border: 2px solid #e94560;
+            background: var(--border-color);
+            border: 2px solid var(--accent-color);
         }
 
         .canvas-wrapper {
@@ -172,10 +192,151 @@
             display: inline-block;
         }
 
+        /* 模式选择 */
+        .mode-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .mode-btn {
+            background: var(--border-color);
+            color: var(--text-color);
+            border: 2px solid transparent;
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .mode-btn:hover, .mode-btn.selected {
+            border-color: var(--accent-color);
+            background: rgba(233, 69, 96, 0.2);
+        }
+
+        .mode-btn .mode-name {
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .mode-btn .mode-desc {
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        /* 升级通知 */
+        .level-notification {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(233, 69, 96, 0.9);
+            color: #fff;
+            padding: 12px 30px;
+            border-radius: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            z-index: 15;
+            animation: levelPop 1.5s ease-out forwards;
+            pointer-events: none;
+        }
+        @keyframes levelPop {
+            0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            20%  { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            40%  { transform: translate(-50%, -50%) scale(1); }
+            80%  { opacity: 1; }
+            100% { opacity: 0; transform: translate(-50%, -70%) scale(1); }
+        }
+
+        /* 成就面板 */
+        #achievementsList {
+            max-height: 280px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 10px;
+        }
+        .ach-item {
+            background: rgba(15, 52, 96, 0.7);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #555;
+        }
+        .ach-item.unlocked {
+            border-color: #ffd700;
+            color: var(--text-color);
+        }
+
+        /* 设置面板 */
+        .settings-content {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 280px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-color);
+        }
+
+        .setting-item label {
+            font-size: 0.95rem;
+        }
+
+        .setting-item input[type="range"] {
+            width: 120px;
+            cursor: pointer;
+        }
+
+        .setting-item select {
+            background: var(--border-color);
+            color: var(--text-color);
+            border: 1px solid var(--accent-color);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* 游戏结束统计 */
+        .game-over-stats {
+            color: #aaa;
+            font-size: 0.9rem;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        /* 计时器显示 */
+        .timer-display {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.6);
+            color: #ffd700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            z-index: 5;
+        }
+
         /* 响应式 */
         @media (max-width: 500px) {
             h1 { font-size: 1.6rem; }
             .mobile-controls { display: grid; }
+            .score-board { gap: 12px; font-size: 0.95rem; }
+            .mode-buttons { grid-template-columns: 1fr; }
+            .settings-content { width: 240px; }
         }
     </style>
 </head>
@@ -184,30 +345,100 @@
         <h1>🐍 贪吃蛇</h1>
         <div class="score-board">
             <div>得分: <span id="score">0</span></div>
+            <div>等级: <span id="levelDisplay">1</span></div>
             <div>最高: <span id="highScore">0</span></div>
         </div>
         <div class="canvas-wrapper">
-            <canvas id="gameCanvas" width="400" height="400"></canvas>
+            <canvas id="gameCanvas" width="500" height="500"></canvas>
+            <div class="timer-display" id="timerDisplay" style="display:none;">60s</div>
             <div class="overlay" id="startOverlay">
                 <h2>🐍 贪吃蛇</h2>
-                <p>准备好了吗？</p>
+                <p>选择游戏模式</p>
+                <div class="mode-buttons">
+                    <div class="mode-btn selected" data-mode="classic">
+                        <div class="mode-name">🎮 经典模式</div>
+                        <div class="mode-desc">传统玩法，撞击结束</div>
+                    </div>
+                    <div class="mode-btn" data-mode="endless">
+                        <div class="mode-name">♾️ 无尽模式</div>
+                        <div class="mode-desc">穿墙无障碍，追求高分</div>
+                    </div>
+                    <div class="mode-btn" data-mode="timed">
+                        <div class="mode-name">⏱️ 计时挑战</div>
+                        <div class="mode-desc">60秒内尽可能多得分</div>
+                    </div>
+                    <div class="mode-btn" data-mode="speed">
+                        <div class="mode-name">🏁 竞速模式</div>
+                        <div class="mode-desc">吃到15个食物，比拼速度</div>
+                    </div>
+                </div>
                 <button id="startBtn">开始游戏</button>
             </div>
             <div class="overlay" id="gameOverOverlay" style="display:none;">
                 <h2>游戏结束</h2>
                 <p>得分: <span id="finalScore">0</span></p>
+                <div class="game-over-stats">
+                    <div>等级: <span id="finalLevel">1</span></div>
+                    <div>长度: <span id="finalLength">3</span></div>
+                    <div>存活: <span id="finalTime">0</span>s</div>
+                    <div id="speedResult" style="display:none;"></div>
+                </div>
                 <button id="restartBtn">再来一局</button>
+            </div>
+            <div class="overlay" id="achievementsOverlay" style="display:none;">
+                <h2>🏆 成就</h2>
+                <div id="achievementsList"></div>
+                <button id="closeAchievementsBtn">关闭</button>
+            </div>
+            <div class="overlay" id="settingsOverlay" style="display:none;">
+                <h2>⚙️ 设置</h2>
+                <div class="settings-content">
+                    <div class="setting-item">
+                        <label>🔊 音效音量</label>
+                        <input type="range" id="volumeSlider" min="0" max="100" value="50">
+                    </div>
+                    <div class="setting-item">
+                        <label>🎯 难度</label>
+                        <select id="difficultySelect">
+                            <option value="easy">简单</option>
+                            <option value="normal" selected>普通</option>
+                            <option value="hard">困难</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>🎨 主题</label>
+                        <select id="themeSelect">
+                            <option value="dark" selected>深色</option>
+                            <option value="light">浅色</option>
+                            <option value="neon">霓虹</option>
+                            <option value="retro">复古</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>🐍 蛇皮肤</label>
+                        <select id="skinSelect">
+                            <option value="default" selected>经典红</option>
+                            <option value="rainbow">彩虹</option>
+                            <option value="fire">火焰</option>
+                            <option value="ice">冰霜</option>
+                        </select>
+                    </div>
+                </div>
+                <button id="closeSettingsBtn">保存</button>
             </div>
         </div>
         <div class="controls">
             <button id="pauseBtn">暂停</button>
-            <div class="hint">⬆⬇⬅➡ 或 WASD 控制方向 | 空格键暂停</div>
+            <button id="achieveBtn">成就</button>
+            <button id="settingsBtn">设置</button>
         </div>
+        <div class="hint">⬆⬇⬅➡ / WASD 控制方向 | 空格暂停 | Shift冲刺</div>
         <div class="mobile-controls">
             <button class="up" data-dir="up">▲</button>
             <button class="left" data-dir="left">◀</button>
             <button class="right" data-dir="right">▶</button>
             <button class="down" data-dir="down">▼</button>
+            <button class="dash" data-action="dash">⚡</button>
         </div>
     </div>
 
@@ -215,35 +446,168 @@
     (() => {
         // ========== 配置 ==========
         const GRID = 20;
-        const COLS = 20;
-        const ROWS = 20;
+        const COLS = 25;
+        const ROWS = 25;
         const BASE_SPEED = 220;
         const MIN_SPEED = 100;
         const SPEED_STEP = 3;
-        const SPECIAL_FOOD_LIFETIME = 8000; // 特殊食物存在时间(ms)
+        const SPECIAL_FOOD_LIFETIME = 8000;
+
+        // 难度配置
+        const DIFFICULTY_CONFIG = {
+            easy:   { speedMult: 1.3, obstacleMult: 0.5 },
+            normal: { speedMult: 1.0, obstacleMult: 1.0 },
+            hard:   { speedMult: 0.7, obstacleMult: 1.5 }
+        };
+
+        // 等级阈值
+        const LEVEL_THRESHOLDS = [
+            { level: 1, score: 0,   label: '初级', features: [] },
+            { level: 2, score: 50,  label: '入门', features: ['obstacles'] },
+            { level: 3, score: 120, label: '进阶', features: ['obstacles', 'poison'] },
+            { level: 4, score: 200, label: '挑战', features: ['obstacles', 'poison', 'bombs'] },
+            { level: 5, score: 300, label: '困难', features: ['obstacles', 'poison', 'bombs', 'ai'] },
+            { level: 6, score: 450, label: '地狱', features: ['obstacles', 'poison', 'bombs', 'ai', 'portals'] }
+        ];
+
+        const OBSTACLES_PER_LEVEL = { 2: 3, 3: 5, 4: 8, 5: 10, 6: 13 };
+        const BOMB_COUNTDOWN = 5000;
+        const BOMB_EXPLOSION_RADIUS = 2;
+        const BOMB_EXPLOSION_DURATION = 500;
+        const DASH_DURATION = 800;
+        const DASH_SPEED_BOOST = 80;
+        const DASH_COOLDOWN = 5000;
+        const COMBO_TIMEOUT = 3000;
+        const COMBO_MULTIPLIERS = [1, 1.5, 2, 2.5, 3, 4];
+        const AI_THINK_INTERVAL = 3;
+        const AI_COLORS = ['#00ff88', '#ff8800', '#8800ff'];
+        const PORTAL_COLORS = ['#ff00ff', '#00ffff', '#ffff00'];
+
+        // 游戏模式
+        const GAME_MODES = {
+            classic: {
+                name: '经典模式',
+                hasTimeLimit: false,
+                hasObstacles: true,
+                wrapAround: false,
+                targetFood: null
+            },
+            endless: {
+                name: '无尽模式',
+                hasTimeLimit: false,
+                hasObstacles: false,
+                wrapAround: true,
+                targetFood: null
+            },
+            timed: {
+                name: '计时挑战',
+                hasTimeLimit: true,
+                timeLimit: 60000,
+                hasObstacles: false,
+                wrapAround: false,
+                targetFood: null
+            },
+            speed: {
+                name: '竞速模式',
+                hasTimeLimit: false,
+                hasObstacles: false,
+                wrapAround: false,
+                targetFood: 15
+            }
+        };
+
+        // 主题配置
+        const THEMES = {
+            dark: {
+                bg: '#1a1a2e',
+                canvasBg: '#16213e',
+                accent: '#e94560',
+                border: '#0f3460',
+                text: '#eee',
+                grid: 'rgba(255,255,255,0.03)',
+                isDark: true
+            },
+            light: {
+                bg: '#f0f4f8',
+                canvasBg: '#ffffff',
+                accent: '#e94560',
+                border: '#c1d0db',
+                text: '#333',
+                grid: 'rgba(0,0,0,0.05)',
+                isDark: false
+            },
+            neon: {
+                bg: '#0a0a0a',
+                canvasBg: '#0f0f1a',
+                accent: '#00ff88',
+                border: '#ff00ff',
+                text: '#00ff88',
+                grid: 'rgba(255,255,255,0.03)',
+                isDark: true
+            },
+            retro: {
+                bg: '#2d1b00',
+                canvasBg: '#1a1a00',
+                accent: '#ffaa00',
+                border: '#554400',
+                text: '#ffdd88',
+                grid: 'rgba(255,255,255,0.03)',
+                isDark: true
+            }
+        };
 
         // ========== 食物类型定义 ==========
         const FOOD_TYPES = {
-            apple:  { type: 'apple',  color: '#e94560', emoji: '🍎', points: 10, effect: null,      duration: 0,    prob: 0 },
-            chili:  { type: 'chili',  color: '#ff6b35', emoji: '🌶️', points: 15, effect: 'speed',   duration: 3000, prob: 0.30 },
-            ice:    { type: 'ice',    color: '#00d2ff', emoji: '🧊', points: 5,  effect: 'slow',    duration: 5000, prob: 0.30 },
-            star:   { type: 'star',   color: '#ffd700', emoji: '⭐', points: 10, effect: 'double',  duration: 10000, prob: 0.20 },
-            scissors:{ type: 'scissors', color: '#b44dff', emoji: '✂️', points: 20, effect: 'shrink', duration: 0,   prob: 0.15 },
-            ghost:  { type: 'ghost',  color: '#ffffff', emoji: '👻', points: 5,  effect: 'ghost',   duration: 5000, prob: 0.05 }
+            apple:    { type: 'apple',    color: '#e94560', emoji: '🍎', points: 10, effect: null,      duration: 0,      prob: 0 },
+            chili:    { type: 'chili',    color: '#ff6b35', emoji: '🌶️', points: 15, effect: 'speed',   duration: 3000,   prob: 0.25 },
+            ice:      { type: 'ice',      color: '#00d2ff', emoji: '🧊', points: 5,  effect: 'slow',    duration: 5000,   prob: 0.25 },
+            star:     { type: 'star',     color: '#ffd700', emoji: '⭐', points: 10, effect: 'double',  duration: 10000,  prob: 0.18 },
+            scissors: { type: 'scissors', color: '#b44dff', emoji: '✂️', points: 20, effect: 'shrink',  duration: 0,      prob: 0.12 },
+            ghost:    { type: 'ghost',    color: '#ffffff', emoji: '👻', points: 5,  effect: 'ghost',   duration: 5000,   prob: 0.05 },
+            poison:   { type: 'poison',   color: '#8b00ff', emoji: '☠️', points: 0,  effect: 'reverse', duration: 4000,   prob: 0.10 },
+            shield:   { type: 'shield',   color: '#00ff88', emoji: '🛡️', points: 5,  effect: 'shield',  duration: 0,      prob: 0.10 },
+            magnet:   { type: 'magnet',   color: '#ff69b4', emoji: '🧲', points: 5,  effect: 'magnet',  duration: 8000,   prob: 0.10 }
         };
 
-        // 加权随机选择特殊食物类型
         const SPECIAL_FOOD_KEYS = Object.keys(FOOD_TYPES).filter(k => k !== 'apple');
-        const TOTAL_PROB = SPECIAL_FOOD_KEYS.reduce((s, k) => s + FOOD_TYPES[k].prob, 0);
 
         function randomSpecialType() {
-            let r = Math.random() * TOTAL_PROB;
-            for (const k of SPECIAL_FOOD_KEYS) {
+            let keys = SPECIAL_FOOD_KEYS;
+            if (!unlockedFeatures.has('poison')) {
+                keys = keys.filter(k => k !== 'poison');
+            }
+            const total = keys.reduce((s, k) => s + FOOD_TYPES[k].prob, 0);
+            let r = Math.random() * total;
+            for (const k of keys) {
                 r -= FOOD_TYPES[k].prob;
                 if (r <= 0) return k;
             }
-            return SPECIAL_FOOD_KEYS[SPECIAL_FOOD_KEYS.length - 1];
+            return keys[keys.length - 1];
         }
+
+        // ========== 成就定义 ==========
+        const ACHIEVEMENTS = {
+            first_bite:    { name: '第一口',      desc: '吃到第一个食物',         icon: '🍎', check: s => s.totalFoodEaten >= 1 },
+            length_10:     { name: '小有成就',    desc: '蛇身达到10节',           icon: '📏', check: s => s.maxLength >= 10 },
+            length_20:     { name: '长蛇阵',      desc: '蛇身达到20节',           icon: '🐍', check: s => s.maxLength >= 20 },
+            length_30:     { name: '巨蟒',        desc: '蛇身达到30节',           icon: '🐉', check: s => s.maxLength >= 30 },
+            score_100:     { name: '百分先生',    desc: '得分达到100',            icon: '💯', check: s => s.maxScore >= 100 },
+            score_300:     { name: '分数猎人',    desc: '得分达到300',            icon: '🏆', check: s => s.maxScore >= 300 },
+            score_500:     { name: '传奇玩家',    desc: '得分达到500',            icon: '👑', check: s => s.maxScore >= 500 },
+            special_5:     { name: '美食家',      desc: '吃到5个特殊食物',       icon: '⭐', check: s => s.specialsEaten >= 5 },
+            special_15:    { name: '饕餮',        desc: '吃到15个特殊食物',      icon: '🌟', check: s => s.specialsEaten >= 15 },
+            survivor_30:   { name: '坚忍不拔',    desc: '存活30秒',              icon: '⏱️', check: s => s.survivalTime >= 30000 },
+            survivor_60:   { name: '生存大师',    desc: '存活60秒',              icon: '🕐', check: s => s.survivalTime >= 60000 },
+            combo_3:       { name: '连击新手',    desc: '达成3连击',             icon: '🔥', check: s => s.maxCombo >= 3 },
+            combo_5:       { name: '连击之王',    desc: '达成5连击',             icon: '💥', check: s => s.maxCombo >= 5 },
+            ghost_master:  { name: '幽灵行者',    desc: '穿墙3次',               icon: '👻', check: s => s.ghostWraps >= 3 },
+            level_3:       { name: '进阶挑战',    desc: '达到等级3',             icon: '📈', check: s => s.maxLevel >= 3 },
+            level_5:       { name: '地狱之门',    desc: '达到等级5',             icon: '🔥', check: s => s.maxLevel >= 5 },
+            bomb_dodge:    { name: '拆弹专家',    desc: '在炸弹旁存活3次',       icon: '💣', check: s => s.bombsSurvived >= 3 },
+            shield_save:   { name: '护盾保佑',    desc: '护盾挡住一次致命碰撞',  icon: '🛡️', check: s => s.shieldSaves >= 1 },
+            speed_master:  { name: '速度之星',    desc: '竞速模式60秒内完成',    icon: '⚡', check: s => s.speedRunTime > 0 && s.speedRunTime < 60000 },
+            timed_200:     { name: '计时达人',    desc: '计时模式得分200+',      icon: '⏰', check: s => s.timedScore >= 200 }
+        };
 
         // ========== DOM ==========
         const canvas = document.getElementById('gameCanvas');
@@ -251,24 +615,381 @@
         const scoreEl = document.getElementById('score');
         const highScoreEl = document.getElementById('highScore');
         const finalScoreEl = document.getElementById('finalScore');
+        const finalLevelEl = document.getElementById('finalLevel');
+        const finalLengthEl = document.getElementById('finalLength');
+        const finalTimeEl = document.getElementById('finalTime');
+        const levelDisplayEl = document.getElementById('levelDisplay');
         const startOverlay = document.getElementById('startOverlay');
         const gameOverOverlay = document.getElementById('gameOverOverlay');
+        const achievementsOverlay = document.getElementById('achievementsOverlay');
+        const settingsOverlay = document.getElementById('settingsOverlay');
+        const achievementsList = document.getElementById('achievementsList');
         const startBtn = document.getElementById('startBtn');
         const restartBtn = document.getElementById('restartBtn');
         const pauseBtn = document.getElementById('pauseBtn');
+        const achieveBtn = document.getElementById('achieveBtn');
+        const settingsBtn = document.getElementById('settingsBtn');
+        const closeAchievementsBtn = document.getElementById('closeAchievementsBtn');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const difficultySelect = document.getElementById('difficultySelect');
+        const themeSelect = document.getElementById('themeSelect');
+        const skinSelect = document.getElementById('skinSelect');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const speedResult = document.getElementById('speedResult');
+        const modeButtons = document.querySelectorAll('.mode-btn');
 
         // ========== 状态 ==========
         let snake, direction, nextDirection, food, specialFood, score, highScore, speed;
-        let activeEffects; // Map<effectName, { endTime }>
+        let activeEffects;
         let gameLoop = null;
+        let animationFrameId = null;
         let paused = false;
         let running = false;
+
+        // 等级系统
+        let currentLevel = 1;
+        let unlockedFeatures = new Set();
+
+        // 连击系统
+        let comboCount = 0;
+        let lastEatTime = 0;
+        let comboPopups = [];
+
+        // 成就系统
+        let unlockedAchievements = new Set();
+        let achievementQueue = [];
+        let currentAchievementNotification = null;
+        let achievementNotificationStart = 0;
+        let stats = {};
+
+        // 障碍与危险
+        let obstacles = [];
+        let bombs = [];
+
+        // 传送门
+        let portals = [];
+
+        // 冲刺
+        let isDashing = false;
+        let dashTimer = 0;
+        let lastDashTime = 0;
+        let shieldFlashTime = 0;
+
+        // AI
+        let aiSnakes = [];
+        let aiTickCounter = 0;
+        let aiRespawnTimer = 0;
+        let aiSnakeIndex = 0;
+
+        // 反向操作
+        const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
+
+        // ========== 新增状态 ==========
+        // 音效系统
+        let audioCtx = null;
+        let soundVolume = 0.5;
+
+        // 设置
+        let currentDifficulty = 'normal';
+        let currentTheme = 'dark';
+        let currentSkin = 'default';
+
+        // 游戏模式
+        let currentMode = 'classic';
+        let modeStartTime = 0;
+        let foodEatenCount = 0;
+        let timedModeInterval = null;
+
+        // 粒子系统
+        let particles = [];
+
+        // 加载设置
+        function loadSettings() {
+            const saved = localStorage.getItem('snakeSettings');
+            if (saved) {
+                try {
+                    const settings = JSON.parse(saved);
+                    soundVolume = settings.soundVolume ?? 0.5;
+                    currentDifficulty = settings.difficulty || 'normal';
+                    currentTheme = settings.theme || 'dark';
+                    currentSkin = settings.skin || 'default';
+
+                    volumeSlider.value = soundVolume * 100;
+                    difficultySelect.value = currentDifficulty;
+                    themeSelect.value = currentTheme;
+                    skinSelect.value = currentSkin;
+
+                    applyTheme(currentTheme);
+                } catch (e) {}
+            }
+        }
+
+        function saveSettings() {
+            localStorage.setItem('snakeSettings', JSON.stringify({
+                soundVolume,
+                difficulty: currentDifficulty,
+                theme: currentTheme,
+                skin: currentSkin
+            }));
+        }
+
+        function applyTheme(themeName) {
+            const theme = THEMES[themeName];
+            if (!theme) return;
+
+            document.documentElement.style.setProperty('--bg-color', theme.bg);
+            document.documentElement.style.setProperty('--canvas-bg', theme.canvasBg);
+            document.documentElement.style.setProperty('--accent-color', theme.accent);
+            document.documentElement.style.setProperty('--border-color', theme.border);
+            document.documentElement.style.setProperty('--text-color', theme.text);
+        }
 
         highScore = parseInt(localStorage.getItem('snakeHighScore') || '0', 10);
         highScoreEl.textContent = highScore;
 
+        // ========== 音效系统 ==========
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!audioCtx || soundVolume === 0) return;
+
+            const now = audioCtx.currentTime;
+            const gainNode = audioCtx.createGain();
+            gainNode.connect(audioCtx.destination);
+            gainNode.gain.value = soundVolume;
+
+            switch (type) {
+                case 'eat': {
+                    const osc = audioCtx.createOscillator();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.1);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.connect(gainNode);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                    break;
+                }
+                case 'special': {
+                    [523, 659, 784].forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        osc.type = 'sine';
+                        osc.frequency.value = freq;
+                        const g = audioCtx.createGain();
+                        g.connect(audioCtx.destination);
+                        g.gain.value = soundVolume * 0.3;
+                        g.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                        osc.connect(g);
+                        osc.start(now + i * 0.05);
+                        osc.stop(now + 0.3);
+                    });
+                    break;
+                }
+                case 'levelup': {
+                    const osc = audioCtx.createOscillator();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
+                    osc.frequency.exponentialRampToValueAtTime(1175, now + 0.3);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.connect(gainNode);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                    break;
+                }
+                case 'gameover': {
+                    const osc = audioCtx.createOscillator();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.exponentialRampToValueAtTime(100, now + 0.4);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    osc.connect(gainNode);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                    break;
+                }
+                case 'combo': {
+                    const baseFreq = 600 + comboCount * 100;
+                    const osc = audioCtx.createOscillator();
+                    osc.type = 'triangle';
+                    osc.frequency.value = baseFreq;
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                    osc.connect(gainNode);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                    break;
+                }
+                case 'dash': {
+                    const bufferSize = audioCtx.sampleRate * 0.1;
+                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+                    }
+                    const noise = audioCtx.createBufferSource();
+                    noise.buffer = buffer;
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.value = 1000;
+                    noise.connect(filter);
+                    filter.connect(gainNode);
+                    gainNode.gain.value = soundVolume * 0.3;
+                    noise.start(now);
+                    break;
+                }
+            }
+        }
+
+        // ========== 粒子系统 ==========
+        class Particle {
+            constructor(x, y, color, vx, vy, life, size) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.vx = vx;
+                this.vy = vy;
+                this.life = life;
+                this.maxLife = life;
+                this.size = size;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life--;
+                this.vy += 0.1; // 重力
+            }
+
+            draw(ctx) {
+                const alpha = this.life / this.maxLife;
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * alpha, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function spawnParticles(x, y, type) {
+            const colors = ['#e94560', '#ffd700', '#00ff88', '#00d2ff', '#ff69b4'];
+
+            switch (type) {
+                case 'eat':
+                    for (let i = 0; i < 8; i++) {
+                        const angle = (Math.PI * 2 / 8) * i;
+                        const speed = 2 + Math.random() * 2;
+                        particles.push(new Particle(
+                            x, y,
+                            colors[Math.floor(Math.random() * colors.length)],
+                            Math.cos(angle) * speed,
+                            Math.sin(angle) * speed,
+                            20 + Math.random() * 10,
+                            3 + Math.random() * 2
+                        ));
+                    }
+                    break;
+                case 'levelup':
+                    for (let i = 0; i < 30; i++) {
+                        const angle = (Math.PI * 2 / 30) * i;
+                        const speed = 3 + Math.random() * 3;
+                        particles.push(new Particle(
+                            canvas.width / 2, canvas.height / 2,
+                            colors[Math.floor(Math.random() * colors.length)],
+                            Math.cos(angle) * speed,
+                            Math.sin(angle) * speed,
+                            40 + Math.random() * 20,
+                            4 + Math.random() * 3
+                        ));
+                    }
+                    break;
+                case 'death':
+                    for (let i = 0; i < 20; i++) {
+                        const angle = Math.random() * Math.PI * 2;
+                        const speed = 1 + Math.random() * 3;
+                        particles.push(new Particle(
+                            x, y,
+                            '#e94560',
+                            Math.cos(angle) * speed,
+                            Math.sin(angle) * speed,
+                            30 + Math.random() * 20,
+                            2 + Math.random() * 3
+                        ));
+                    }
+                    break;
+                case 'special':
+                    for (let i = 0; i < 15; i++) {
+                        const angle = Math.random() * Math.PI * 2;
+                        const speed = 2 + Math.random() * 2;
+                        particles.push(new Particle(
+                            x, y,
+                            '#ffd700',
+                            Math.cos(angle) * speed,
+                            Math.sin(angle) * speed - 2,
+                            25 + Math.random() * 15,
+                            3 + Math.random() * 2
+                        ));
+                    }
+                    break;
+            }
+        }
+
+        function updateParticles() {
+            particles = particles.filter(p => {
+                p.update();
+                return p.life > 0;
+            });
+        }
+
+        function drawParticles() {
+            particles.forEach(p => p.draw(ctx));
+        }
+
+        // ========== 皮肤系统 ==========
+        function getSnakeColor(index, total) {
+            const ratio = index / total;
+
+            switch (currentSkin) {
+                case 'rainbow': {
+                    const hue = (ratio * 360 + Date.now() / 20) % 360;
+                    return `hsl(${hue}, 80%, 55%)`;
+                }
+                case 'fire': {
+                    const fireRatio = ratio;
+                    const r = 255;
+                    const g = Math.round(100 * (1 - fireRatio) + 50 * fireRatio);
+                    const b = 0;
+                    return `rgb(${r}, ${g}, ${b})`;
+                }
+                case 'ice': {
+                    const iceRatio = ratio;
+                    const ir = Math.round(200 - iceRatio * 100);
+                    const ig = Math.round(230 - iceRatio * 50);
+                    const ib = 255;
+                    return `rgb(${ir}, ${ig}, ${ib})`;
+                }
+                default: {
+                    const r = Math.round(233 * (1 - ratio) + 15 * ratio);
+                    const g = Math.round(69 * (1 - ratio) + 52 * ratio);
+                    const b = Math.round(96 * (1 - ratio) + 96 * ratio);
+                    return `rgb(${r}, ${g}, ${b})`;
+                }
+            }
+        }
+
         // ========== 初始化 ==========
         function init() {
+            const diffConfig = DIFFICULTY_CONFIG[currentDifficulty];
+            const modeConfig = GAME_MODES[currentMode];
+
             snake = [
                 { x: 10, y: 10 },
                 { x: 9, y: 10 },
@@ -277,11 +998,118 @@
             direction = 'right';
             nextDirection = 'right';
             score = 0;
-            speed = BASE_SPEED;
+            speed = BASE_SPEED * diffConfig.speedMult;
             specialFood = null;
             activeEffects = new Map();
             scoreEl.textContent = '0';
+
+            currentLevel = 1;
+            unlockedFeatures = new Set();
+            levelDisplayEl.textContent = '1';
+
+            comboCount = 0;
+            lastEatTime = 0;
+            comboPopups = [];
+
+            obstacles = [];
+            bombs = [];
+            portals = [];
+
+            isDashing = false;
+            dashTimer = 0;
+            lastDashTime = 0;
+            shieldFlashTime = 0;
+
+            aiSnakes = [];
+            aiTickCounter = 0;
+            aiRespawnTimer = 0;
+            aiSnakeIndex = 0;
+
+            particles = [];
+
+            foodEatenCount = 0;
+            modeStartTime = Date.now();
+
+            stats = {
+                totalFoodEaten: 0,
+                maxLength: 3,
+                maxScore: 0,
+                specialsEaten: 0,
+                survivalTime: 0,
+                maxCombo: 0,
+                ghostWraps: 0,
+                maxLevel: 1,
+                bombsSurvived: 0,
+                shieldSaves: 0,
+                gameStartTime: Date.now(),
+                speedRunTime: 0,
+                timedScore: 0
+            };
+
+            unlockedAchievements = new Set(JSON.parse(localStorage.getItem('snakeAchievements') || '[]'));
+            achievementQueue = [];
+            currentAchievementNotification = null;
+
             placeFood();
+
+            // 模式特定初始化
+            if (modeConfig.hasTimeLimit) {
+                timerDisplay.style.display = 'block';
+                updateTimerDisplay(modeConfig.timeLimit);
+                startTimedMode(modeConfig.timeLimit);
+            } else {
+                timerDisplay.style.display = 'none';
+            }
+        }
+
+        // ========== 计时模式 ==========
+        function startTimedMode(duration) {
+            let remaining = duration;
+            if (timedModeInterval) clearInterval(timedModeInterval);
+
+            timedModeInterval = setInterval(() => {
+                if (paused) return;
+                remaining -= 100;
+                updateTimerDisplay(remaining);
+
+                if (remaining <= 0) {
+                    clearInterval(timedModeInterval);
+                    timedModeInterval = null;
+                    timedModeGameOver();
+                }
+            }, 100);
+        }
+
+        function updateTimerDisplay(ms) {
+            const seconds = Math.ceil(ms / 1000);
+            timerDisplay.textContent = seconds + 's';
+            if (ms <= 10000) {
+                timerDisplay.style.color = '#ff4444';
+            } else {
+                timerDisplay.style.color = '#ffd700';
+            }
+        }
+
+        function timedModeGameOver() {
+            running = false;
+            clearInterval(gameLoop);
+            gameLoop = null;
+
+            stats.timedScore = score;
+            checkAchievements();
+
+            if (score > highScore) {
+                highScore = score;
+                highScoreEl.textContent = highScore;
+                localStorage.setItem('snakeHighScore', highScore);
+            }
+
+            finalScoreEl.textContent = score;
+            finalLevelEl.textContent = currentLevel;
+            finalLengthEl.textContent = snake.length;
+            finalTimeEl.textContent = Math.round((Date.now() - stats.gameStartTime) / 1000);
+            speedResult.style.display = 'none';
+            gameOverOverlay.style.display = 'flex';
         }
 
         // ========== 食物放置 ==========
@@ -290,6 +1118,15 @@
             snake.forEach(s => set.add(`${s.x},${s.y}`));
             if (food) set.add(`${food.x},${food.y}`);
             if (specialFood) set.add(`${specialFood.x},${specialFood.y}`);
+            obstacles.forEach(o => set.add(`${o.x},${o.y}`));
+            bombs.forEach(b => set.add(`${b.x},${b.y}`));
+            portals.forEach(p => {
+                set.add(`${p.x1},${p.y1}`);
+                set.add(`${p.x2},${p.y2}`);
+            });
+            aiSnakes.forEach(ai => {
+                if (ai.alive) ai.segments.forEach(s => set.add(`${s.x},${s.y}`));
+            });
             return set;
         }
 
@@ -308,13 +1145,12 @@
 
         function placeFood() {
             food = { ...randomEmptyPos(), typeKey: 'apple' };
-            // 尝试生成特殊食物
             maybeSpawnSpecial();
         }
 
         function maybeSpawnSpecial() {
-            if (specialFood) return; // 已有特殊食物
-            if (Math.random() > 0.40) return; // 40% 概率生成
+            if (specialFood) return;
+            if (Math.random() > 0.40) return;
             const typeKey = randomSpecialType();
             const pos = randomEmptyPos();
             specialFood = { ...pos, typeKey, spawnTime: Date.now() };
@@ -323,7 +1159,8 @@
         // ========== 效果系统 ==========
         function hasEffect(name) {
             if (!activeEffects.has(name)) return false;
-            if (Date.now() >= activeEffects.get(name).endTime) {
+            const ef = activeEffects.get(name);
+            if (ef.endTime !== Infinity && Date.now() >= ef.endTime) {
                 activeEffects.delete(name);
                 return false;
             }
@@ -331,24 +1168,367 @@
         }
 
         function addEffect(name, durationMs) {
-            activeEffects.set(name, { endTime: Date.now() + durationMs });
+            activeEffects.set(name, { endTime: durationMs === Infinity ? Infinity : Date.now() + durationMs });
+        }
+
+        function removeEffect(name) {
+            activeEffects.delete(name);
         }
 
         function getEffectRemaining(name) {
             if (!activeEffects.has(name)) return 0;
-            return Math.max(0, activeEffects.get(name).endTime - Date.now());
+            const ef = activeEffects.get(name);
+            if (ef.endTime === Infinity) return Infinity;
+            return Math.max(0, ef.endTime - Date.now());
         }
 
-        // 计算当前实际速度
         function getCurrentSpeed() {
             let s = speed;
             if (hasEffect('speed')) s = Math.max(MIN_SPEED, s - 60);
             if (hasEffect('slow'))  s = s + 60;
+            if (isDashing && Date.now() < dashTimer) {
+                s = Math.max(MIN_SPEED - 20, s - DASH_SPEED_BOOST);
+            } else {
+                isDashing = false;
+            }
             return s;
         }
 
-        // ========== 绘制 ==========
-        // 绘制菱形
+        // ========== 等级系统 ==========
+        function checkLevelUp() {
+            const modeConfig = GAME_MODES[currentMode];
+            if (!modeConfig.hasObstacles) return; // 无尽/计时模式不升级
+
+            for (let i = LEVEL_THRESHOLDS.length - 1; i >= 0; i--) {
+                if (score >= LEVEL_THRESHOLDS[i].score) {
+                    if (currentLevel < LEVEL_THRESHOLDS[i].level) {
+                        currentLevel = LEVEL_THRESHOLDS[i].level;
+                        LEVEL_THRESHOLDS[i].features.forEach(f => unlockedFeatures.add(f));
+                        levelDisplayEl.textContent = currentLevel;
+                        generateObstacles(Math.round(OBSTACLES_PER_LEVEL[currentLevel] * DIFFICULTY_CONFIG[currentDifficulty].obstacleMult));
+                        showLevelUpNotification(currentLevel, LEVEL_THRESHOLDS[i].label);
+                        playSound('levelup');
+                        spawnParticles(canvas.width / 2, canvas.height / 2, 'levelup');
+
+                        if (unlockedFeatures.has('ai') && aiSnakes.length === 0) {
+                            aiSnakes.push(createAISnake(aiSnakeIndex++));
+                        }
+                        if (currentLevel >= 6 && aiSnakes.length < 2) {
+                            aiSnakes.push(createAISnake(aiSnakeIndex++));
+                        }
+                        if (unlockedFeatures.has('portals') && portals.length === 0) {
+                            spawnPortalPair();
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+
+        function showLevelUpNotification(level, label) {
+            const el = document.createElement('div');
+            el.className = 'level-notification';
+            el.textContent = `Level ${level} - ${label}!`;
+            document.querySelector('.canvas-wrapper').appendChild(el);
+            setTimeout(() => el.remove(), 1500);
+        }
+
+        // ========== 连击系统 ==========
+        function eatFood(pts, isSpecial) {
+            const now = Date.now();
+            if (now - lastEatTime < COMBO_TIMEOUT) {
+                comboCount = Math.min(comboCount + 1, 5);
+            } else {
+                comboCount = 0;
+            }
+            lastEatTime = now;
+
+            const multiplier = COMBO_MULTIPLIERS[comboCount];
+            const finalPts = Math.round(pts * multiplier);
+            score += finalPts;
+            scoreEl.textContent = score;
+
+            stats.totalFoodEaten++;
+            foodEatenCount++;
+            if (isSpecial) stats.specialsEaten++;
+
+            if (comboCount >= 1) {
+                showComboPopup(comboCount, multiplier);
+                playSound('combo');
+            }
+
+            // 生成粒子
+            const headPos = snake[0];
+            spawnParticles(
+                headPos.x * GRID + GRID / 2,
+                headPos.y * GRID + GRID / 2,
+                isSpecial ? 'special' : 'eat'
+            );
+
+            // 竞速模式检查
+            const modeConfig = GAME_MODES[currentMode];
+            if (modeConfig.targetFood && foodEatenCount >= modeConfig.targetFood) {
+                speedModeWin();
+                return finalPts;
+            }
+
+            checkLevelUp();
+            return finalPts;
+        }
+
+        function showComboPopup(count, multiplier) {
+            comboPopups.push({
+                text: `${count + 1}x COMBO! x${multiplier}`,
+                x: snake[0].x * GRID + GRID / 2,
+                y: snake[0].y * GRID - 10,
+                alpha: 1,
+                born: Date.now()
+            });
+        }
+
+        // ========== 竞速模式胜利 ==========
+        function speedModeWin() {
+            running = false;
+            clearInterval(gameLoop);
+            gameLoop = null;
+            if (timedModeInterval) {
+                clearInterval(timedModeInterval);
+                timedModeInterval = null;
+            }
+
+            const timeUsed = Date.now() - modeStartTime;
+            stats.speedRunTime = timeUsed;
+            checkAchievements();
+
+            playSound('levelup');
+
+            if (score > highScore) {
+                highScore = score;
+                highScoreEl.textContent = highScore;
+                localStorage.setItem('snakeHighScore', highScore);
+            }
+
+            finalScoreEl.textContent = score;
+            finalLevelEl.textContent = currentLevel;
+            finalLengthEl.textContent = snake.length;
+            finalTimeEl.textContent = Math.round(timeUsed / 1000);
+            speedResult.style.display = 'block';
+            speedResult.textContent = `🏆 完成！用时 ${Math.round(timeUsed / 1000)}.${Math.round((timeUsed % 1000) / 10)}s`;
+            gameOverOverlay.querySelector('h2').textContent = '🎉 完成！';
+            gameOverOverlay.style.display = 'flex';
+        }
+
+        // ========== 成就系统 ==========
+        function checkAchievements() {
+            stats.maxLength = Math.max(stats.maxLength, snake.length);
+            stats.maxScore = Math.max(stats.maxScore, score);
+            stats.survivalTime = Date.now() - stats.gameStartTime;
+            stats.maxCombo = Math.max(stats.maxCombo, comboCount);
+            stats.maxLevel = Math.max(stats.maxLevel, currentLevel);
+
+            for (const [key, ach] of Object.entries(ACHIEVEMENTS)) {
+                if (!unlockedAchievements.has(key) && ach.check(stats)) {
+                    unlockedAchievements.add(key);
+                    achievementQueue.push(ach);
+                    localStorage.setItem('snakeAchievements', JSON.stringify([...unlockedAchievements]));
+                }
+            }
+        }
+
+        function renderAchievementsList() {
+            achievementsList.innerHTML = '';
+            for (const [key, ach] of Object.entries(ACHIEVEMENTS)) {
+                const div = document.createElement('div');
+                div.className = 'ach-item' + (unlockedAchievements.has(key) ? ' unlocked' : '');
+                div.innerHTML = `<div style="font-size:1.5rem">${ach.icon}</div><div>${ach.name}</div><div style="font-size:0.7rem">${ach.desc}</div>`;
+                achievementsList.appendChild(div);
+            }
+        }
+
+        // ========== 障碍物 ==========
+        function generateObstacles(count) {
+            const modeConfig = GAME_MODES[currentMode];
+            if (!modeConfig.hasObstacles) {
+                obstacles = [];
+                return;
+            }
+
+            obstacles = [];
+            const occupied = getOccupied();
+            for (let dx = -3; dx <= 3; dx++) {
+                for (let dy = -3; dy <= 3; dy++) {
+                    occupied.add(`${10 + dx},${10 + dy}`);
+                }
+            }
+            for (let i = 0; i < count; i++) {
+                let pos, attempts = 0;
+                do {
+                    pos = { x: Math.floor(Math.random() * COLS), y: Math.floor(Math.random() * ROWS) };
+                    attempts++;
+                } while (occupied.has(`${pos.x},${pos.y}`) && attempts < 500);
+                if (attempts < 500) {
+                    obstacles.push(pos);
+                    occupied.add(`${pos.x},${pos.y}`);
+                }
+            }
+        }
+
+        // ========== 传送门 ==========
+        function spawnPortalPair() {
+            if (portals.length >= 3) return;
+            const p1 = randomEmptyPos();
+            const p2 = randomEmptyPos();
+            const color = PORTAL_COLORS[portals.length % PORTAL_COLORS.length];
+            portals.push({ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, color });
+        }
+
+        // ========== 冲刺 ==========
+        function activateDash() {
+            if (!running || paused) return;
+            if (Date.now() - lastDashTime < DASH_COOLDOWN) return;
+            isDashing = true;
+            dashTimer = Date.now() + DASH_DURATION;
+            lastDashTime = Date.now();
+            playSound('dash');
+        }
+
+        // ========== 磁铁 ==========
+        function attractFoodToward(foodObj, target) {
+            const dx = target.x - foodObj.x;
+            const dy = target.y - foodObj.y;
+            const dist = Math.abs(dx) + Math.abs(dy);
+            if (dist <= 5 && dist > 1) {
+                if (Math.abs(dx) >= Math.abs(dy)) {
+                    foodObj.x += Math.sign(dx);
+                } else {
+                    foodObj.y += Math.sign(dy);
+                }
+                foodObj.x = Math.max(0, Math.min(COLS - 1, foodObj.x));
+                foodObj.y = Math.max(0, Math.min(ROWS - 1, foodObj.y));
+            }
+        }
+
+        // ========== AI 系统 ==========
+        function createAISnake(index) {
+            const pos = randomEmptyPos();
+            const dirs = ['up', 'down', 'left', 'right'];
+            return {
+                segments: [
+                    { x: pos.x, y: pos.y },
+                    { x: pos.x - 1, y: pos.y },
+                    { x: pos.x - 2, y: pos.y }
+                ],
+                direction: dirs[Math.floor(Math.random() * 4)],
+                nextDirection: 'right',
+                color: AI_COLORS[index % AI_COLORS.length],
+                alive: true
+            };
+        }
+
+        function updateAI() {
+            aiTickCounter++;
+            if (aiTickCounter % AI_THINK_INTERVAL !== 0) return;
+
+            aiSnakes.forEach(ai => {
+                if (!ai.alive) return;
+
+                const head = ai.segments[0];
+                let nearestFood = null;
+                let nearestDist = Infinity;
+                [food, specialFood].forEach(f => {
+                    if (!f) return;
+                    const d = Math.abs(f.x - head.x) + Math.abs(f.y - head.y);
+                    if (d < nearestDist) { nearestDist = d; nearestFood = f; }
+                });
+
+                const directions = ['up', 'down', 'left', 'right'];
+                let bestDir = ai.direction;
+                let bestScore = -Infinity;
+
+                directions.forEach(dir => {
+                    if (dir === OPPOSITE[ai.direction]) return;
+
+                    const next = { ...head };
+                    switch (dir) {
+                        case 'up': next.y--; break;
+                        case 'down': next.y++; break;
+                        case 'left': next.x--; break;
+                        case 'right': next.x++; break;
+                    }
+
+                    let score = 0;
+                    if (next.x < 0 || next.x >= COLS || next.y < 0 || next.y >= ROWS) score -= 100;
+                    if (ai.segments.some(s => s.x === next.x && s.y === next.y)) score -= 100;
+                    if (snake.some(s => s.x === next.x && s.y === next.y)) score -= 100;
+                    aiSnakes.forEach(other => {
+                        if (other === ai || !other.alive) return;
+                        if (other.segments.some(s => s.x === next.x && s.y === next.y)) score -= 100;
+                    });
+                    if (obstacles.some(o => o.x === next.x && o.y === next.y)) score -= 100;
+
+                    if (nearestFood) {
+                        const newDist = Math.abs(nearestFood.x - next.x) + Math.abs(nearestFood.y - next.y);
+                        score += (nearestDist - newDist) * 10;
+                    }
+
+                    if (dir === ai.direction) score += 5;
+
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestDir = dir;
+                    }
+                });
+
+                ai.nextDirection = bestDir;
+            });
+        }
+
+        function moveAISnakes() {
+            aiSnakes.forEach(ai => {
+                if (!ai.alive) return;
+
+                ai.direction = ai.nextDirection;
+                const head = { ...ai.segments[0] };
+                switch (ai.direction) {
+                    case 'up': head.y--; break;
+                    case 'down': head.y++; break;
+                    case 'left': head.x--; break;
+                    case 'right': head.x++; break;
+                }
+
+                if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
+                    ai.alive = false; return;
+                }
+                if (ai.segments.some(s => s.x === head.x && s.y === head.y)) {
+                    ai.alive = false; return;
+                }
+                if (obstacles.some(o => o.x === head.x && o.y === head.y)) {
+                    ai.alive = false; return;
+                }
+                if (snake.some(s => s.x === head.x && s.y === head.y)) {
+                    ai.alive = false; return;
+                }
+
+                ai.segments.unshift(head);
+
+                let ate = false;
+                if (food && head.x === food.x && head.y === food.y) {
+                    ate = true;
+                    placeFood();
+                }
+                if (specialFood && head.x === specialFood.x && head.y === specialFood.y) {
+                    ate = true;
+                    specialFood = null;
+                }
+
+                if (!ate) ai.segments.pop();
+                if (ai.segments.length > 15) ai.segments.pop();
+            });
+
+            aiSnakes = aiSnakes.filter(ai => ai.alive);
+        }
+
+        // ========== 绘制辅助 ==========
         function drawDiamond(cx, cy, size) {
             ctx.beginPath();
             ctx.moveTo(cx, cy - size);
@@ -359,7 +1539,6 @@
             ctx.fill();
         }
 
-        // 绘制六边形
         function drawHexagon(cx, cy, size) {
             ctx.beginPath();
             for (let i = 0; i < 6; i++) {
@@ -373,8 +1552,7 @@
             ctx.fill();
         }
 
-        // 绘制五角星
-        function drawStar(cx, cy, outerR, innerR) {
+        function drawStarShape(cx, cy, outerR, innerR) {
             ctx.beginPath();
             for (let i = 0; i < 10; i++) {
                 const r = i % 2 === 0 ? outerR : innerR;
@@ -388,7 +1566,6 @@
             ctx.fill();
         }
 
-        // 绘制十字形
         function drawCross(cx, cy, size) {
             const w = size * 0.35;
             ctx.fillRect(cx - w, cy - size, w * 2, size * 2);
@@ -412,6 +1589,21 @@
                     ctx.arc(cx, cy, GRID / 2 - 3, 0, Math.PI * 2);
                     ctx.fill();
                     break;
+                case 'poison': {
+                    const headDist = Math.abs(snake[0].x - fx) + Math.abs(snake[0].y - fy);
+                    if (headDist <= 3) {
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, GRID / 2 - 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = '#e94560';
+                        ctx.shadowColor = '#e94560';
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, GRID / 2 - 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    break;
+                }
                 case 'chili':
                     drawDiamond(cx, cy, GRID / 2 - 2);
                     break;
@@ -419,7 +1611,7 @@
                     drawHexagon(cx, cy, GRID / 2 - 2);
                     break;
                 case 'star':
-                    drawStar(cx, cy, GRID / 2 - 2, GRID / 5);
+                    drawStarShape(cx, cy, GRID / 2 - 2, GRID / 5);
                     break;
                 case 'scissors':
                     drawCross(cx, cy, GRID / 2 - 3);
@@ -433,14 +1625,39 @@
                     ctx.globalAlpha = 1;
                     break;
                 }
+                case 'shield': {
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - 7);
+                    ctx.lineTo(cx + 6, cy - 3);
+                    ctx.lineTo(cx + 6, cy + 2);
+                    ctx.quadraticCurveTo(cx, cy + 8, cx, cy + 8);
+                    ctx.quadraticCurveTo(cx, cy + 8, cx - 6, cy + 2);
+                    ctx.lineTo(cx - 6, cy - 3);
+                    ctx.closePath();
+                    ctx.fill();
+                    break;
+                }
+                case 'magnet': {
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = ft.color;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy + 2, 5, Math.PI, 0);
+                    ctx.stroke();
+                    ctx.fillStyle = '#ff0000';
+                    ctx.fillRect(cx - 6, cy - 3, 3, 6);
+                    ctx.fillStyle = '#0000ff';
+                    ctx.fillRect(cx + 3, cy - 3, 3, 6);
+                    break;
+                }
             }
 
-            // 在食物上方绘制 emoji
             ctx.shadowBlur = 0;
             ctx.font = '12px sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(ft.emoji, cx, cy - 1);
+            if (typeKey !== 'poison' || Math.abs(snake[0].x - fx) + Math.abs(snake[0].y - fy) <= 3) {
+                ctx.fillText(ft.emoji, cx, cy - 1);
+            }
             ctx.textAlign = 'start';
             ctx.textBaseline = 'alphabetic';
         }
@@ -448,10 +1665,13 @@
         // 绘制效果指示条
         function drawEffectBars() {
             const effects = [
-                { name: 'speed',  label: '🌶️加速', color: '#ff6b35', duration: 3000 },
-                { name: 'slow',   label: '🧊减速', color: '#00d2ff', duration: 5000 },
-                { name: 'double', label: '⭐双倍', color: '#ffd700', duration: 10000 },
-                { name: 'ghost',  label: '👻穿墙', color: '#ffffff', duration: 5000 }
+                { name: 'speed',   label: '🌶️加速',  color: '#ff6b35', duration: 3000 },
+                { name: 'slow',    label: '🧊减速',  color: '#00d2ff', duration: 5000 },
+                { name: 'double',  label: '⭐双倍',  color: '#ffd700', duration: 10000 },
+                { name: 'ghost',   label: '👻穿墙',  color: '#ffffff', duration: 5000 },
+                { name: 'reverse', label: '☠️反向',  color: '#8b00ff', duration: 4000 },
+                { name: 'magnet',  label: '🧲磁铁',  color: '#ff69b4', duration: 8000 },
+                { name: 'shield',  label: '🛡️护盾',  color: '#00ff88', duration: 999999999 }
             ];
 
             let y = 6;
@@ -460,17 +1680,12 @@
             for (const ef of effects) {
                 if (!hasEffect(ef.name)) continue;
                 const remaining = getEffectRemaining(ef.name);
-                const ratio = remaining / ef.duration;
+                const ratio = remaining === Infinity ? 1 : remaining / ef.duration;
 
-                // 背景
                 ctx.fillStyle = 'rgba(0,0,0,0.5)';
                 ctx.fillRect(x, y, barW, barH);
-
-                // 进度条
                 ctx.fillStyle = ef.color;
                 ctx.fillRect(x, y, barW * ratio, barH);
-
-                // 文字
                 ctx.fillStyle = '#fff';
                 ctx.font = '9px sans-serif';
                 ctx.textAlign = 'center';
@@ -481,13 +1696,15 @@
             }
         }
 
+        // ========== 主绘制函数 ==========
         function draw() {
-            // 清空
-            ctx.fillStyle = '#16213e';
+            const theme = THEMES[currentTheme];
+
+            ctx.fillStyle = theme.canvasBg;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             // 网格线
-            ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+            ctx.strokeStyle = theme.grid || 'rgba(255,255,255,0.03)';
             ctx.lineWidth = 1;
             for (let i = 0; i <= COLS; i++) {
                 ctx.beginPath();
@@ -511,26 +1728,129 @@
                 ctx.lineWidth = 1;
             }
 
-            // 蛇身
+            // 障碍物
+            obstacles.forEach(o => {
+                ctx.fillStyle = theme.border;
+                ctx.strokeStyle = theme.accent;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(o.x * GRID + 2, o.y * GRID + 2, GRID - 4, GRID - 4, 3);
+                ctx.fill();
+                ctx.stroke();
+                ctx.strokeStyle = 'rgba(233, 69, 96, 0.5)';
+                ctx.beginPath();
+                ctx.moveTo(o.x * GRID + 5, o.y * GRID + 5);
+                ctx.lineTo(o.x * GRID + GRID - 5, o.y * GRID + GRID - 5);
+                ctx.moveTo(o.x * GRID + GRID - 5, o.y * GRID + 5);
+                ctx.lineTo(o.x * GRID + 5, o.y * GRID + GRID - 5);
+                ctx.stroke();
+            });
+
+            // 炸弹
+            bombs.forEach(b => {
+                const cx = b.x * GRID + GRID / 2;
+                const cy = b.y * GRID + GRID / 2;
+                if (b.exploded) {
+                    const age = Date.now() - b.explodeTime;
+                    const r = (age / BOMB_EXPLOSION_DURATION) * (b.radius * GRID + GRID / 2);
+                    ctx.fillStyle = `rgba(255, 68, 68, ${1 - age / BOMB_EXPLOSION_DURATION})`;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    const remaining = b.explodeTime - Date.now();
+                    const pulse = remaining < 2000 ? Math.sin(Date.now() / 80) * 3 + 3 : 0;
+                    ctx.fillStyle = remaining < 2000 ? '#ff4444' : '#444';
+                    ctx.shadowColor = '#ff4444';
+                    ctx.shadowBlur = 5 + pulse;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, GRID / 2 - 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(Math.ceil(remaining / 1000), cx, cy);
+                    ctx.textAlign = 'start';
+                    ctx.textBaseline = 'alphabetic';
+                }
+            });
+
+            // 传送门
+            portals.forEach((p, idx) => {
+                const color = p.color || PORTAL_COLORS[idx % PORTAL_COLORS.length];
+                const angle = Date.now() / 500;
+                [[p.x1, p.y1], [p.x2, p.y2]].forEach(([px, py]) => {
+                    const cx = px * GRID + GRID / 2;
+                    const cy = py * GRID + GRID / 2;
+                    ctx.fillStyle = color;
+                    ctx.globalAlpha = 0.6 + Math.sin(angle) * 0.2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, GRID / 2 - 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#fff';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, GRID / 4, angle, angle + Math.PI);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                    ctx.lineWidth = 1;
+                });
+            });
+
+            // AI蛇
+            aiSnakes.forEach(ai => {
+                if (!ai.alive) return;
+                ai.segments.forEach((seg, i) => {
+                    const alpha = 1 - (i / ai.segments.length) * 0.4;
+                    ctx.globalAlpha = alpha;
+                    ctx.fillStyle = ai.color;
+                    const padding = i === 0 ? 1 : 2;
+                    ctx.beginPath();
+                    ctx.roundRect(seg.x * GRID + padding, seg.y * GRID + padding,
+                                  GRID - padding * 2, GRID - padding * 2, i === 0 ? 6 : 4);
+                    ctx.fill();
+                    if (i === 0) {
+                        ctx.fillStyle = theme.isDark ? '#fff' : '#333';
+                        const cx = seg.x * GRID + GRID / 2;
+                        const cy = seg.y * GRID + GRID / 2;
+                        const es = 2.5;
+                        let ex1, ey1, ex2, ey2;
+                        switch (ai.direction) {
+                            case 'right': ex1 = cx + 3; ey1 = cy - 3; ex2 = cx + 3; ey2 = cy + 3; break;
+                            case 'left':  ex1 = cx - 3; ey1 = cy - 3; ex2 = cx - 3; ey2 = cy + 3; break;
+                            case 'up':    ex1 = cx - 3; ey1 = cy - 3; ex2 = cx + 3; ey2 = cy - 3; break;
+                            case 'down':  ex1 = cx - 3; ey1 = cy + 3; ex2 = cx + 3; ey2 = cy + 3; break;
+                        }
+                        ctx.beginPath(); ctx.arc(ex1, ey1, es, 0, Math.PI * 2); ctx.fill();
+                        ctx.beginPath(); ctx.arc(ex2, ey2, es, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = theme.isDark ? '#1a1a2e' : '#fff';
+                        ctx.beginPath(); ctx.arc(ex1, ey1, 1.2, 0, Math.PI * 2); ctx.fill();
+                        ctx.beginPath(); ctx.arc(ex2, ey2, 1.2, 0, Math.PI * 2); ctx.fill();
+                    }
+                });
+                ctx.globalAlpha = 1;
+            });
+
+            // 玩家蛇身
             snake.forEach((seg, i) => {
-                const ratio = 1 - i / snake.length;
-                let r = Math.round(233 * ratio + 15 * (1 - ratio));
-                let g = Math.round(69 * ratio + 52 * (1 - ratio));
-                let b = Math.round(96 * ratio + 96 * (1 - ratio));
+                ctx.fillStyle = getSnakeColor(i, snake.length);
 
                 // 效果变色
                 if (hasEffect('speed') && i === 0) {
-                    r = 255; g = 107; b = 53; // 橙色头
+                    ctx.fillStyle = '#ff6b35';
                 } else if (hasEffect('slow') && i === 0) {
-                    r = 0; g = 210; b = 255; // 蓝色头
+                    ctx.fillStyle = '#00d2ff';
                 } else if (hasEffect('double') && i === 0) {
-                    r = 255; g = 215; b = 0; // 金色头
+                    ctx.fillStyle = '#ffd700';
+                } else if (hasEffect('reverse') && i === 0) {
+                    ctx.fillStyle = '#8b00ff';
                 } else if (hasEffect('ghost')) {
                     const blink = Math.sin(Date.now() / 100 + i * 0.5) * 0.2 + 0.6;
                     ctx.globalAlpha = blink;
                 }
 
-                ctx.fillStyle = `rgb(${r},${g},${b})`;
                 const padding = i === 0 ? 1 : 2;
                 ctx.beginPath();
                 ctx.roundRect(
@@ -543,50 +1863,84 @@
                 ctx.fill();
                 ctx.globalAlpha = 1;
 
+                // 护盾光环
+                if (hasEffect('shield') && i === 0) {
+                    ctx.strokeStyle = 'rgba(0, 255, 136, 0.5)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(seg.x * GRID + GRID / 2, seg.y * GRID + GRID / 2, GRID / 2 + 2, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.lineWidth = 1;
+                }
+
                 // 蛇头眼睛
                 if (i === 0) {
-                    ctx.fillStyle = '#fff';
+                    ctx.fillStyle = theme.isDark ? '#fff' : '#333';
                     const cx = seg.x * GRID + GRID / 2;
                     const cy = seg.y * GRID + GRID / 2;
                     const es = 3;
                     let ex1, ey1, ex2, ey2;
                     switch (direction) {
-                        case 'right':
-                            ex1 = cx + 4; ey1 = cy - 4; ex2 = cx + 4; ey2 = cy + 4; break;
-                        case 'left':
-                            ex1 = cx - 4; ey1 = cy - 4; ex2 = cx - 4; ey2 = cy + 4; break;
-                        case 'up':
-                            ex1 = cx - 4; ey1 = cy - 4; ex2 = cx + 4; ey2 = cy - 4; break;
-                        case 'down':
-                            ex1 = cx - 4; ey1 = cy + 4; ex2 = cx + 4; ey2 = cy + 4; break;
+                        case 'right': ex1 = cx + 4; ey1 = cy - 4; ex2 = cx + 4; ey2 = cy + 4; break;
+                        case 'left':  ex1 = cx - 4; ey1 = cy - 4; ex2 = cx - 4; ey2 = cy + 4; break;
+                        case 'up':    ex1 = cx - 4; ey1 = cy - 4; ex2 = cx + 4; ey2 = cy - 4; break;
+                        case 'down':  ex1 = cx - 4; ey1 = cy + 4; ex2 = cx + 4; ey2 = cy + 4; break;
                     }
-                    ctx.beginPath();
-                    ctx.arc(ex1, ey1, es, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.beginPath();
-                    ctx.arc(ex2, ey2, es, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.fillStyle = '#1a1a2e';
-                    ctx.beginPath();
-                    ctx.arc(ex1, ey1, 1.5, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.beginPath();
-                    ctx.arc(ex2, ey2, 1.5, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.beginPath(); ctx.arc(ex1, ey1, es, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(ex2, ey2, es, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = theme.isDark ? '#1a1a2e' : '#fff';
+                    ctx.beginPath(); ctx.arc(ex1, ey1, 1.5, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(ex2, ey2, 1.5, 0, Math.PI * 2); ctx.fill();
                 }
             });
 
-            // 普通食物（苹果）
+            // 冲刺残影
+            if (isDashing && Date.now() < dashTimer) {
+                const head = snake[0];
+                ctx.fillStyle = 'rgba(233, 69, 96, 0.3)';
+                for (let i = 1; i <= 3; i++) {
+                    let tx = head.x, ty = head.y;
+                    switch (direction) {
+                        case 'up': ty += i; break;
+                        case 'down': ty -= i; break;
+                        case 'left': tx += i; break;
+                        case 'right': tx -= i; break;
+                    }
+                    if (tx >= 0 && tx < COLS && ty >= 0 && ty < ROWS) {
+                        ctx.beginPath();
+                        ctx.roundRect(tx * GRID + 3, ty * GRID + 3, GRID - 6, GRID - 6, 3);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            // 磁铁连线
+            if (hasEffect('magnet')) {
+                const headPos = snake[0];
+                ctx.strokeStyle = 'rgba(255, 105, 180, 0.3)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 3]);
+                [food, specialFood].forEach(f => {
+                    if (!f) return;
+                    const d = Math.abs(f.x - headPos.x) + Math.abs(f.y - headPos.y);
+                    if (d <= 5) {
+                        ctx.beginPath();
+                        ctx.moveTo(headPos.x * GRID + GRID / 2, headPos.y * GRID + GRID / 2);
+                        ctx.lineTo(f.x * GRID + GRID / 2, f.y * GRID + GRID / 2);
+                        ctx.stroke();
+                    }
+                });
+                ctx.setLineDash([]);
+            }
+
+            // 普通食物
             drawFoodItem(food.x, food.y, 'apple');
 
             // 特殊食物
             if (specialFood) {
-                // 检查是否过期
                 if (Date.now() - specialFood.spawnTime > SPECIAL_FOOD_LIFETIME) {
                     specialFood = null;
                 } else {
-                    // 快消失时闪烁
                     const remaining = SPECIAL_FOOD_LIFETIME - (Date.now() - specialFood.spawnTime);
                     if (remaining < 2000) {
                         if (Math.floor(Date.now() / 200) % 2 === 0) {
@@ -598,13 +1952,125 @@
                 }
             }
 
+            // 粒子
+            drawParticles();
+
+            // 连击弹出文字
+            const now = Date.now();
+            comboPopups = comboPopups.filter(p => {
+                const age = now - p.born;
+                if (age > 1000) return false;
+                p.alpha = 1 - age / 1000;
+                p.y -= 0.5;
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = '#ffd700';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(p.text, p.x, p.y);
+                ctx.textAlign = 'start';
+                ctx.globalAlpha = 1;
+                return true;
+            });
+
+            // 连击计数器
+            if (comboCount >= 1 && Date.now() - lastEatTime < COMBO_TIMEOUT) {
+                ctx.fillStyle = 'rgba(0,0,0,0.5)';
+                ctx.fillRect(canvas.width - 94, 6, 88, 20);
+                ctx.fillStyle = '#ffd700';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(`COMBO x${COMBO_MULTIPLIERS[comboCount]}`, canvas.width - 10, 20);
+                ctx.textAlign = 'start';
+            }
+
+            // 冲刺冷却指示
+            if (running) {
+                const cd = Date.now() - lastDashTime;
+                if (cd < DASH_COOLDOWN) {
+                    const ratio = cd / DASH_COOLDOWN;
+                    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+                    ctx.fillRect(canvas.width - 94, 30, 88, 8);
+                    ctx.fillStyle = '#ffd700';
+                    ctx.fillRect(canvas.width - 94, 30, 88 * ratio, 8);
+                }
+            }
+
             // 效果指示条
             drawEffectBars();
+
+            // 成就通知
+            if (!currentAchievementNotification && achievementQueue.length > 0) {
+                currentAchievementNotification = achievementQueue.shift();
+                achievementNotificationStart = Date.now();
+            }
+            if (currentAchievementNotification) {
+                const age = Date.now() - achievementNotificationStart;
+                if (age > 2500) {
+                    currentAchievementNotification = null;
+                } else {
+                    const ach = currentAchievementNotification;
+                    let slideY = 0;
+                    if (age < 300) slideY = (1 - age / 300) * 40;
+                    else if (age > 2200) slideY = ((age - 2200) / 300) * 40;
+
+                    const bx = canvas.width / 2 - 80;
+                    const by = canvas.height - 40 - slideY;
+                    ctx.fillStyle = 'rgba(15, 52, 96, 0.9)';
+                    ctx.beginPath();
+                    ctx.roundRect(bx, by, 160, 30, 8);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffd700';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.fillStyle = '#ffd700';
+                    ctx.font = '11px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${ach.icon} ${ach.name}`, canvas.width / 2, by + 19);
+                    ctx.textAlign = 'start';
+                    ctx.lineWidth = 1;
+                }
+            }
+
+            // 护盾闪光
+            if (shieldFlashTime && Date.now() - shieldFlashTime < 300) {
+                const alpha = 0.3 * (1 - (Date.now() - shieldFlashTime) / 300);
+                ctx.fillStyle = `rgba(0, 255, 136, ${alpha})`;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            // 暂停覆盖
+            if (paused && running) {
+                ctx.fillStyle = 'rgba(0,0,0,0.5)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = theme.accent;
+                ctx.font = 'bold 36px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('暂停中', canvas.width / 2, canvas.height / 2);
+                ctx.textAlign = 'start';
+            }
+        }
+
+        // ========== 渲染循环 ==========
+        function renderLoop() {
+            if (running) {
+                updateParticles();
+                draw();
+            }
+            animationFrameId = requestAnimationFrame(renderLoop);
         }
 
         // ========== 游戏逻辑 ==========
         function update() {
+            const modeConfig = GAME_MODES[currentMode];
+
             direction = nextDirection;
+
+            // 磁铁吸引
+            if (hasEffect('magnet')) {
+                const headPos = snake[0];
+                if (food) attractFoodToward(food, headPos);
+                if (specialFood) attractFoodToward(specialFood, headPos);
+            }
 
             const head = { ...snake[0] };
             switch (direction) {
@@ -614,24 +2080,81 @@
                 case 'right': head.x++; break;
             }
 
-            // 穿墙效果
-            if (hasEffect('ghost')) {
-                if (head.x < 0) head.x = COLS - 1;
-                else if (head.x >= COLS) head.x = 0;
-                if (head.y < 0) head.y = ROWS - 1;
-                else if (head.y >= ROWS) head.y = 0;
+            // 穿墙效果或无尽模式
+            const canWrap = hasEffect('ghost') || modeConfig.wrapAround;
+            if (canWrap) {
+                let wrapped = false;
+                if (head.x < 0) { head.x = COLS - 1; wrapped = true; }
+                else if (head.x >= COLS) { head.x = 0; wrapped = true; }
+                if (head.y < 0) { head.y = ROWS - 1; wrapped = true; }
+                else if (head.y >= ROWS) { head.y = 0; wrapped = true; }
+                if (wrapped && hasEffect('ghost')) stats.ghostWraps++;
             } else {
                 // 撞墙检测
                 if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
+                    if (hasEffect('shield')) {
+                        removeEffect('shield');
+                        stats.shieldSaves++;
+                        shieldFlashTime = Date.now();
+                        if (head.x < 0) head.x = COLS - 1;
+                        else if (head.x >= COLS) head.x = 0;
+                        if (head.y < 0) head.y = ROWS - 1;
+                        else if (head.y >= ROWS) head.y = 0;
+                    } else {
+                        gameOver();
+                        return;
+                    }
+                }
+            }
+
+            // 撞自己检测
+            if (snake.some(s => s.x === head.x && s.y === head.y)) {
+                if (hasEffect('shield')) {
+                    removeEffect('shield');
+                    stats.shieldSaves++;
+                    shieldFlashTime = Date.now();
+                } else {
                     gameOver();
                     return;
                 }
             }
 
-            // 撞自己检测（穿墙时也不可撞自己）
-            if (snake.some(s => s.x === head.x && s.y === head.y)) {
-                gameOver();
-                return;
+            // 障碍物碰撞
+            if (obstacles.some(o => o.x === head.x && o.y === head.y)) {
+                if (hasEffect('ghost')) {
+                    // 穿墙效果也可穿过障碍
+                } else if (hasEffect('shield')) {
+                    removeEffect('shield');
+                    stats.shieldSaves++;
+                    shieldFlashTime = Date.now();
+                } else {
+                    gameOver();
+                    return;
+                }
+            }
+
+            // AI蛇碰撞
+            for (const ai of aiSnakes) {
+                if (!ai.alive) continue;
+                if (ai.segments.some(s => s.x === head.x && s.y === head.y)) {
+                    if (hasEffect('shield')) {
+                        removeEffect('shield');
+                        stats.shieldSaves++;
+                        shieldFlashTime = Date.now();
+                    } else {
+                        gameOver();
+                        return;
+                    }
+                }
+            }
+
+            // 传送门
+            for (const p of portals) {
+                if (head.x === p.x1 && head.y === p.y1) {
+                    head.x = p.x2; head.y = p.y2; break;
+                } else if (head.x === p.x2 && head.y === p.y2) {
+                    head.x = p.x1; head.y = p.y1; break;
+                }
             }
 
             snake.unshift(head);
@@ -642,8 +2165,8 @@
             if (head.x === food.x && head.y === food.y) {
                 let pts = FOOD_TYPES.apple.points;
                 if (hasEffect('double')) pts *= 2;
-                score += pts;
-                scoreEl.textContent = score;
+                eatFood(pts, false);
+                playSound('eat');
                 speed = Math.max(MIN_SPEED, speed - SPEED_STEP);
                 placeFood();
                 ate = true;
@@ -654,25 +2177,18 @@
                 const ft = FOOD_TYPES[specialFood.typeKey];
                 let pts = ft.points;
                 if (hasEffect('double') && ft.effect !== 'double') pts *= 2;
-                score += pts;
-                scoreEl.textContent = score;
+                eatFood(pts, true);
+                playSound('special');
 
-                // 应用效果
                 switch (ft.effect) {
-                    case 'speed':
-                        addEffect('speed', ft.duration);
-                        break;
-                    case 'slow':
-                        addEffect('slow', ft.duration);
-                        break;
-                    case 'double':
-                        addEffect('double', ft.duration);
-                        break;
-                    case 'ghost':
-                        addEffect('ghost', ft.duration);
-                        break;
+                    case 'speed':   addEffect('speed', ft.duration); break;
+                    case 'slow':    addEffect('slow', ft.duration); break;
+                    case 'double':  addEffect('double', ft.duration); break;
+                    case 'ghost':   addEffect('ghost', ft.duration); break;
+                    case 'reverse': addEffect('reverse', ft.duration); break;
+                    case 'shield':  addEffect('shield', Infinity); break;
+                    case 'magnet':  addEffect('magnet', ft.duration); break;
                     case 'shrink':
-                        // 缩短蛇身3节（至少保留2节）
                         const removeCount = Math.min(3, snake.length - 2);
                         if (removeCount > 0) {
                             snake.splice(snake.length - removeCount, removeCount);
@@ -688,12 +2204,72 @@
                 snake.pop();
             }
 
+            // 炸弹生成（仅在经典模式且等级足够）
+            if (modeConfig.hasObstacles && unlockedFeatures.has('bombs') && bombs.length < 2 && Math.random() < 0.06) {
+                const pos = randomEmptyPos();
+                bombs.push({
+                    x: pos.x, y: pos.y,
+                    spawnTime: Date.now(),
+                    explodeTime: Date.now() + BOMB_COUNTDOWN,
+                    exploded: false,
+                    radius: BOMB_EXPLOSION_RADIUS
+                });
+            }
+
+            // 炸弹更新
+            const headPos = snake[0];
+            bombs.forEach(b => {
+                if (!b.exploded && Date.now() >= b.explodeTime) {
+                    b.exploded = true;
+                    b.explodeTime = Date.now();
+                    for (let dx = -b.radius; dx <= b.radius; dx++) {
+                        for (let dy = -b.radius; dy <= b.radius; dy++) {
+                            const tx = b.x + dx, ty = b.y + dy;
+                            obstacles = obstacles.filter(o => !(o.x === tx && o.y === ty));
+                            if (snake.some(s => s.x === tx && s.y === ty)) {
+                                if (hasEffect('shield')) {
+                                    removeEffect('shield');
+                                    stats.shieldSaves++;
+                                    shieldFlashTime = Date.now();
+                                } else {
+                                    gameOver();
+                                    return;
+                                }
+                            }
+                            if (food && food.x === tx && food.y === ty) placeFood();
+                            if (specialFood && specialFood.x === tx && specialFood.y === ty) specialFood = null;
+                        }
+                    }
+                }
+                if (!b.exploded) {
+                    const dist = Math.abs(headPos.x - b.x) + Math.abs(headPos.y - b.y);
+                    if (dist <= 3) stats.bombsSurvived++;
+                }
+            });
+            bombs = bombs.filter(b => !b.exploded || Date.now() - b.explodeTime < BOMB_EXPLOSION_DURATION);
+
+            // AI更新
+            if (modeConfig.hasObstacles) {
+                updateAI();
+                moveAISnakes();
+            }
+
+            // AI重生
+            if (modeConfig.hasObstacles && unlockedFeatures.has('ai') && aiSnakes.length === 0) {
+                if (!aiRespawnTimer) aiRespawnTimer = Date.now();
+                if (Date.now() - aiRespawnTimer > 10000) {
+                    aiSnakes.push(createAISnake(aiSnakeIndex++));
+                    aiRespawnTimer = 0;
+                }
+            }
+
+            // 成就检测
+            checkAchievements();
+
             // 动态调整速度
             const curSpeed = getCurrentSpeed();
             clearInterval(gameLoop);
             gameLoop = setInterval(tick, curSpeed);
-
-            draw();
         }
 
         function tick() {
@@ -705,6 +2281,26 @@
             running = false;
             clearInterval(gameLoop);
             gameLoop = null;
+            if (timedModeInterval) {
+                clearInterval(timedModeInterval);
+                timedModeInterval = null;
+            }
+
+            stats.survivalTime = Date.now() - stats.gameStartTime;
+            stats.maxLength = Math.max(stats.maxLength, snake.length);
+            stats.maxScore = Math.max(stats.maxScore, score);
+            stats.maxLevel = Math.max(stats.maxLevel, currentLevel);
+            checkAchievements();
+
+            playSound('gameover');
+
+            // 死亡粒子
+            const headPos = snake[0];
+            spawnParticles(
+                headPos.x * GRID + GRID / 2,
+                headPos.y * GRID + GRID / 2,
+                'death'
+            );
 
             let flashes = 0;
             const flashInterval = setInterval(() => {
@@ -719,6 +2315,11 @@
                         localStorage.setItem('snakeHighScore', highScore);
                     }
                     finalScoreEl.textContent = score;
+                    finalLevelEl.textContent = currentLevel;
+                    finalLengthEl.textContent = snake.length;
+                    finalTimeEl.textContent = Math.round(stats.survivalTime / 1000);
+                    speedResult.style.display = 'none';
+                    gameOverOverlay.querySelector('h2').textContent = '游戏结束';
                     gameOverOverlay.style.display = 'flex';
                 }
             }, 100);
@@ -726,40 +2327,70 @@
 
         // ========== 开始 / 重新开始 ==========
         function startGame() {
+            initAudio();
             startOverlay.style.display = 'none';
             gameOverOverlay.style.display = 'none';
+            achievementsOverlay.style.display = 'none';
+            settingsOverlay.style.display = 'none';
             init();
             paused = false;
             running = true;
             pauseBtn.textContent = '暂停';
-            draw();
+            animationFrameId = requestAnimationFrame(renderLoop);
             gameLoop = setInterval(tick, speed);
         }
 
         startBtn.addEventListener('click', startGame);
         restartBtn.addEventListener('click', startGame);
 
+        // ========== 模式选择 ==========
+        modeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modeButtons.forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                currentMode = btn.dataset.mode;
+            });
+        });
+
         // ========== 暂停 ==========
         function togglePause() {
             if (!running) return;
             paused = !paused;
             pauseBtn.textContent = paused ? '继续' : '暂停';
-            if (paused) {
-                ctx.fillStyle = 'rgba(0,0,0,0.5)';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.fillStyle = '#e94560';
-                ctx.font = 'bold 36px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('暂停中', canvas.width / 2, canvas.height / 2);
-                ctx.textAlign = 'start';
-            }
         }
 
         pauseBtn.addEventListener('click', togglePause);
 
-        // ========== 键盘控制 ==========
-        const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
+        // ========== 成就按钮 ==========
+        achieveBtn.addEventListener('click', () => {
+            if (running && !paused) togglePause();
+            renderAchievementsList();
+            achievementsOverlay.style.display = 'flex';
+        });
 
+        closeAchievementsBtn.addEventListener('click', () => {
+            achievementsOverlay.style.display = 'none';
+            if (running && paused) togglePause();
+        });
+
+        // ========== 设置按钮 ==========
+        settingsBtn.addEventListener('click', () => {
+            if (running && !paused) togglePause();
+            settingsOverlay.style.display = 'flex';
+        });
+
+        closeSettingsBtn.addEventListener('click', () => {
+            soundVolume = volumeSlider.value / 100;
+            currentDifficulty = difficultySelect.value;
+            currentTheme = themeSelect.value;
+            currentSkin = skinSelect.value;
+            applyTheme(currentTheme);
+            saveSettings();
+            settingsOverlay.style.display = 'none';
+            if (running && paused) togglePause();
+        });
+
+        // ========== 键盘控制 ==========
         document.addEventListener('keydown', e => {
             const key = e.key.toLowerCase();
             let dir = null;
@@ -771,8 +2402,9 @@
 
             if (dir) {
                 e.preventDefault();
-                if (dir !== OPPOSITE[direction]) {
-                    nextDirection = dir;
+                const effectiveDir = hasEffect('reverse') ? OPPOSITE[dir] : dir;
+                if (effectiveDir !== OPPOSITE[direction]) {
+                    nextDirection = effectiveDir;
                 }
             }
 
@@ -784,14 +2416,26 @@
             if (key === 'enter' && !running) {
                 startGame();
             }
+
+            if (key === 'shift') {
+                e.preventDefault();
+                activateDash();
+            }
         });
 
         // ========== 手机方向键 ==========
         document.querySelectorAll('.mobile-controls button').forEach(btn => {
             btn.addEventListener('click', () => {
+                if (btn.dataset.action === 'dash') {
+                    activateDash();
+                    return;
+                }
                 const dir = btn.dataset.dir;
-                if (dir && dir !== OPPOSITE[direction]) {
-                    nextDirection = dir;
+                if (dir) {
+                    const effectiveDir = hasEffect('reverse') ? OPPOSITE[dir] : dir;
+                    if (effectiveDir !== OPPOSITE[direction]) {
+                        nextDirection = effectiveDir;
+                    }
                 }
             });
         });
@@ -818,10 +2462,14 @@
                 dir = dy > 0 ? 'down' : 'up';
             }
 
-            if (dir !== OPPOSITE[direction]) {
-                nextDirection = dir;
+            const effectiveDir = hasEffect('reverse') ? OPPOSITE[dir] : dir;
+            if (effectiveDir !== OPPOSITE[direction]) {
+                nextDirection = effectiveDir;
             }
         }, { passive: true });
+
+        // ========== 初始化设置 ==========
+        loadSettings();
 
         // ========== 初始绘制 ==========
         init();
